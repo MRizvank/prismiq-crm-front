@@ -12,6 +12,8 @@ export function SupplierWorkspace() {
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
+  const [confirmUpdate, setConfirmUpdate] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Supplier | null>(null);
 
   const emptySupplier: Omit<Supplier, "_id"> = {
     name: "",
@@ -99,12 +101,14 @@ export function SupplierWorkspace() {
 
   const openCreateModal = () => {
     setEditingSupplier(null);
+    setConfirmUpdate(false);
     setFormData(emptySupplier);
     setCreateModalOpen(true);
   };
 
   const openEditModal = (supplier: Supplier) => {
     setEditingSupplier(supplier);
+    setConfirmUpdate(false);
     setFormData(supplier);
     setCreateModalOpen(true);
   };
@@ -112,6 +116,7 @@ export function SupplierWorkspace() {
   const closeModal = () => {
     setCreateModalOpen(false);
     setEditingSupplier(null);
+    setConfirmUpdate(false);
     setFormData(emptySupplier);
   };
 
@@ -213,7 +218,7 @@ export function SupplierWorkspace() {
                         variant="ghost"
                         size="sm"
                         className="hover:text-destructive"
-                        onClick={() => handleDelete(s)}
+                        onClick={() => setDeleteTarget(s)}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
@@ -336,11 +341,57 @@ export function SupplierWorkspace() {
             </div>
 
             <div className="flex justify-end gap-2 border-t border-border p-4">
-              <Button variant="outline" onClick={closeModal}>
-                Cancel
-              </Button>
-              <Button onClick={editingSupplier ? handleUpdate : handleCreate}>
-                {editingSupplier ? "Update" : "Create"}
+              {editingSupplier && confirmUpdate ? (
+                <>
+                  <span className="mr-auto self-center text-xs text-muted-foreground">
+                    Confirm saving changes to <strong>{formData.name}</strong>?
+                  </span>
+                  <Button variant="outline" onClick={() => setConfirmUpdate(false)}>
+                    Back
+                  </Button>
+                  <Button onClick={handleUpdate}>Confirm &amp; Update</Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" onClick={closeModal}>
+                    Cancel
+                  </Button>
+                  <Button onClick={editingSupplier ? () => setConfirmUpdate(true) : handleCreate}>
+                    {editingSupplier ? "Review & Update" : "Create"}
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="glass-panel w-full max-w-md p-5 space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-base font-semibold">Confirm Delete Supplier</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{deleteTarget.name}</p>
+              </div>
+              <button type="button" onClick={() => setDeleteTarget(null)} className="text-muted-foreground hover:text-foreground">
+                <X className="size-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground leading-5">
+              Are you sure you want to permanently delete <strong className="text-foreground">{deleteTarget.name}</strong>? This action cannot be undone.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
+              <Button
+                variant="destructive"
+                onClick={async () => {
+                  const target = deleteTarget;
+                  setDeleteTarget(null);
+                  await handleDelete(target);
+                }}
+              >
+                Confirm Delete
               </Button>
             </div>
           </div>

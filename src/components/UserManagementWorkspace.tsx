@@ -545,9 +545,14 @@ function EditUserModal({
   const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmEdit, setConfirmEdit] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!confirmEdit) {
+      setConfirmEdit(true);
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -689,14 +694,30 @@ function EditUserModal({
             </label>
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button variant="outline" type="button" className="flex-1" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={loading} className="flex-1">
-              {loading ? "Updating..." : "Save Changes"}
-            </Button>
-          </div>
+          {confirmEdit ? (
+            <div className="space-y-3 rounded-md border border-border bg-muted/20 p-3 text-xs">
+              <p className="text-muted-foreground">
+                Confirm saving changes to <strong className="text-foreground">{name}</strong> ({email})?
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" type="button" className="flex-1" onClick={() => setConfirmEdit(false)} disabled={loading}>
+                  Back
+                </Button>
+                <Button type="submit" disabled={loading} className="flex-1">
+                  {loading ? "Updating..." : "Confirm & Update"}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2 pt-2">
+              <Button variant="outline" type="button" className="flex-1" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={loading} className="flex-1">
+                Review &amp; Update
+              </Button>
+            </div>
+          )}
         </form>
       </div>
     </div>

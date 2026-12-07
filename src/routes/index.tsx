@@ -199,14 +199,24 @@ function AccountingApp() {
   };
 
   const [postingPoNo, setPostingPoNo] = useState<string | null>(null);
+  const [confirmPostPo, setConfirmPostPo] = useState<InvoiceItem | null>(null);
+  const [postNotes, setPostNotes] = useState("");
   const [poPostBanner, setPoPostBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const handlePostPoFromList = async (po: InvoiceItem) => {
+  const handleRequestPostPo = (po: InvoiceItem) => {
+    setConfirmPostPo(po);
+    setPostNotes("");
+  };
+
+  const handleConfirmPostPoFromList = async () => {
+    if (!confirmPostPo) return;
+    const po = confirmPostPo;
     setPostingPoNo(po.no);
     setPoPostBanner(null);
     try {
       const res = await purchasePostsApi.postPo({
         poIdOrNo: po._id || po.no,
+        ...(postNotes.trim() ? { notes: postNotes.trim() } : {}),
         ...(user?.name ? { postedBy: user.name } : {}),
       });
       setInvoices((prev) =>
@@ -216,8 +226,11 @@ function AccountingApp() {
         type: "success",
         text: `Posted ${po.no} (${res.purchasePost.postNumber}) to Warehouse: ${res.productsUpdated} updated, ${res.productsCreated} created.`,
       });
+      setConfirmPostPo(null);
+      setPostNotes("");
     } catch (err: any) {
       setPoPostBanner({ type: "error", text: err.message || "Failed to post Purchase Order" });
+      setConfirmPostPo(null);
     } finally {
       setPostingPoNo(null);
     }
@@ -369,7 +382,7 @@ function AccountingApp() {
               onSelectCategory={setPurchaseCategory}
               onOpen={openDocument}
               onNew={() => handleOpenCreateKind("Purchase Order")}
-              onPostPo={handlePostPoFromList}
+              onPostPo={handleRequestPostPo}
               postingPoNo={postingPoNo}
               banner={poPostBanner}
               onClearBanner={() => setPoPostBanner(null)}
@@ -402,6 +415,64 @@ function AccountingApp() {
           {view === "UserManagement" && isSuperAdmin && <UserManagementWorkspace currentUser={user} />}
         </main>
       </div>
+
+      {confirmPostPo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="glass-panel w-full max-w-lg overflow-hidden p-5 space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-base font-semibold">Confirm Post Purchase Order</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  PO <span className="font-mono font-semibold text-foreground">{confirmPostPo.no}</span> · {confirmPostPo.customer}
+                </p>
+              </div>
+              <button type="button" onClick={() => setConfirmPostPo(null)} className="text-muted-foreground hover:text-foreground">
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="max-h-52 overflow-y-auto rounded-md border border-border">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Product</th>
+                    <th className="text-right">Qty</th>
+                    <th className="text-right">Unit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(confirmPostPo.lines || []).map((ln, idx) => (
+                    <tr key={idx}>
+                      <td className="font-mono text-[11px]">{ln.code || "AUTO"}</td>
+                      <td>{ln.desc}</td>
+                      <td className="tnum text-right font-mono font-semibold">{ln.qty}</td>
+                      <td className="text-right text-xs">{ln.unit}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <label className="text-xs font-medium">Receiving Notes (optional)</label>
+              <input
+                className="field mt-1"
+                value={postNotes}
+                onChange={(e) => setPostNotes(e.target.value)}
+                placeholder="e.g. Verified quantity & condition on arrival"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="outline" onClick={() => setConfirmPostPo(null)} disabled={Boolean(postingPoNo)}>
+                Cancel
+              </Button>
+              <Button onClick={handleConfirmPostPoFromList} disabled={Boolean(postingPoNo)}>
+                <PackageCheck className="size-4" />
+                {postingPoNo ? "Posting..." : "Confirm & Add to Warehouse"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {editorOpen && (
         <InvoiceEditor
@@ -1153,6 +1224,7 @@ function InvoiceEditor({
   const [customersList, setCustomersList] = useState<Customer[]>([]);
   const [selectedPartyId, setSelectedPartyId] = useState("");
   const [vendorError, setVendorError] = useState<string | null>(null);
+  const [confirmEditStatus, setConfirmEditStatus] = useState<{ status?: string } | null>(null);
 
   useEffect(() => {
     suppliersApi.findAll().then(setVendors).catch(() => {});
@@ -1251,7 +1323,7 @@ function InvoiceEditor({
 
   const docNumber = invoice?.no ?? generatedNo;
 
-  const handleSaveToDb = async (submitStatus?: string) => {
+  const handleSaveToDb = async (submitStatus?: string, confirmed = false) => {
     setVendorError(null);
     const isPo = type === "Purchase Order";
     const missing: string[] = [];
@@ -1264,6 +1336,11 @@ function InvoiceEditor({
       );
       return;
     }
+    if (invoice && !confirmed) {
+      setConfirmEditStatus(submitStatus !== undefined ? { status: submitStatus } : {});
+      return;
+    }
+    setConfirmEditStatus(null);
     setSaving(true);
     try {
       const payload: Partial<InvoiceItem> = {
@@ -1410,6 +1487,33 @@ function InvoiceEditor({
             </Button>
           </div>
         </div>
+
+        {confirmEditStatus && (
+          <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+            <div className="glass-panel w-full max-w-md p-5 space-y-4">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-base font-semibold">Confirm Update {type}</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 font-mono">{docNumber}</p>
+                </div>
+                <button type="button" onClick={() => setConfirmEditStatus(null)} className="text-muted-foreground hover:text-foreground">
+                  <X className="size-4" />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground leading-5">
+                Are you sure you want to save your changes to <strong className="text-foreground">{docNumber}</strong> ({customer})?
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setConfirmEditStatus(null)} disabled={saving}>
+                  Cancel
+                </Button>
+                <Button onClick={() => handleSaveToDb(confirmEditStatus.status, true)} disabled={saving}>
+                  {saving ? "Saving..." : "Confirm & Save"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Editor Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">

@@ -1,3 +1,5 @@
+import { API_BASE } from './api-config';
+
 export interface UserProfile {
   _id?: string;
   name: string;
@@ -29,7 +31,6 @@ export interface LoginPayload {
   password: string;
 }
 
-const API_BASE = (import.meta.env.VITE_API_URL as string) || 'https://prismq-crm-backend.onrender.com/api';
 const TOKEN_KEY = 'prismiq_auth_token';
 const USER_KEY = 'prismiq_auth_user';
 

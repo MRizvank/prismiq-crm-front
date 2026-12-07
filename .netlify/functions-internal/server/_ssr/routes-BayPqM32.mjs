@@ -1,16 +1,19 @@
 import { o as __toESM } from "../_runtime.mjs";
 import { u as require_react } from "../_libs/@floating-ui/react-dom+[...].mjs";
 import { n as require_jsx_runtime } from "../_libs/radix-ui__react-context+react.mjs";
-import { A as Download, B as Calendar, C as LogIn, D as FileText, E as Landmark, F as ChevronRight, H as BookOpen, I as ChevronLeft, L as ChevronDown, M as ClipboardCheck, N as CircleDollarSign, O as FileCheckCorner, P as CircleCheck, R as Check, S as LogOut, T as LayoutDashboard, U as Bell, V as Building2, W as ArrowDownLeft, _ as Plus, a as UserPlus, b as Menu, c as ShoppingCart, d as Settings, f as Send, g as Printer, h as Receipt, i as User, j as Clock3, k as Ellipsis, l as ShieldCheck, m as Save, n as Wallet, o as Truck, p as Search, r as Users, s as Trash2, t as X, u as ShieldAlert, v as Phone, w as Lock, x as Mail, y as Pen, z as ChartColumn } from "../_libs/lucide-react.mjs";
+import { A as FileCheckCorner, B as ChevronLeft, C as LogOut, D as Layers, E as LayoutDashboard, F as ClipboardCheck, G as Building2, H as Check, I as CircleDollarSign, J as ArrowDownLeft, K as BookOpen, L as CircleCheck, M as Ellipsis, N as Download, O as Landmark, P as Clock3, R as CircleAlert, S as Mail, T as Lock, U as ChartColumn, V as ChevronDown, W as Calendar, _ as Plus, a as UserPlus, b as PackageCheck, c as ShoppingCart, d as Settings, f as Send, g as Printer, h as Receipt, i as User, j as ExternalLink, k as FileText, l as ShieldCheck, m as Save, n as Wallet, o as Truck, p as Search, q as Bell, r as Users, s as Trash2, t as X, u as ShieldAlert, v as Phone, w as LogIn, x as Menu, y as Pen, z as ChevronRight } from "../_libs/lucide-react.mjs";
 import { i as Slot } from "../_libs/@radix-ui/react-dismissable-layer+[...].mjs";
 import { n as clsx, t as cva } from "../_libs/class-variance-authority+clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { P as addDays, S as isValid, l as format } from "../_libs/date-fns.mjs";
 import { n as getDefaultClassNames, t as DayPicker } from "../_libs/react-day-picker.mjs";
 import { i as Trigger, n as Portal, r as Root2, t as Content2 } from "../_libs/@radix-ui/react-popover+[...].mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-Dq_Y04j4.js
+import { t as require_jspdf_node_min } from "../_libs/jspdf.mjs";
+import { t as autoTable } from "../_libs/jspdf-autotable.mjs";
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-BayPqM32.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
+var import_jspdf_node_min = require_jspdf_node_min();
 function cn(...inputs) {
 	return twMerge(clsx(inputs));
 }
@@ -20,7 +23,8 @@ var buttonVariants = cva("inline-flex h-9 shrink-0 items-center justify-center g
 			default: "bg-primary text-primary-foreground hover:bg-primary-hover",
 			accent: "bg-action text-action-foreground hover:bg-action-hover",
 			outline: "border border-border bg-card/70 text-foreground hover:bg-muted",
-			ghost: "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+			ghost: "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+			destructive: "bg-red-600 text-white hover:bg-red-700"
 		},
 		size: {
 			default: "h-9 px-3",
@@ -160,7 +164,22 @@ var prismiq_logo_png_asset_default = {
 	content_type: "image/png",
 	created_at: "2026-09-21T12:31:08Z"
 };
-var API_BASE$2 = "https://prismq-crm-backend.onrender.com/api";
+var PROD_API_URL = "https://prismq-crm-backend.onrender.com/api";
+var envApiUrl = {
+	"BASE_URL": "/",
+	"DEV": false,
+	"MODE": "production",
+	"PROD": true,
+	"SSR": true,
+	"TSS_DEV_SERVER": "false",
+	"TSS_DEV_SSR_STYLES_BASEPATH": "/",
+	"TSS_DEV_SSR_STYLES_ENABLED": "true",
+	"TSS_DISABLE_CSRF_MIDDLEWARE_WARNING": "false",
+	"TSS_INLINE_CSS_ENABLED": "false",
+	"TSS_ROUTER_BASEPATH": "",
+	"TSS_SERVER_FN_BASE": "/_serverFn/"
+}["VITE_API_URL"]?.trim();
+var API_BASE = envApiUrl && /^https?:\/\//i.test(envApiUrl) ? envApiUrl.replace(/\/+$/, "") : PROD_API_URL;
 var TOKEN_KEY = "prismiq_auth_token";
 var USER_KEY = "prismiq_auth_user";
 var authApi = {
@@ -191,7 +210,7 @@ var authApi = {
 		if (typeof window !== "undefined") localStorage.setItem(USER_KEY, JSON.stringify(user));
 	},
 	async signup(payload) {
-		const res = await fetch(`${API_BASE$2}/auth/signup`, {
+		const res = await fetch(`${API_BASE}/auth/signup`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(payload)
@@ -205,7 +224,7 @@ var authApi = {
 		return data;
 	},
 	async login(payload) {
-		const res = await fetch(`${API_BASE$2}/auth/login`, {
+		const res = await fetch(`${API_BASE}/auth/login`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(payload)
@@ -221,7 +240,7 @@ var authApi = {
 	async getProfile() {
 		const token = this.getToken();
 		if (!token) throw new Error("Not authenticated");
-		const res = await fetch(`${API_BASE$2}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+		const res = await fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
 		const data = await res.json();
 		if (!res.ok) throw new Error(data.message || "Failed to fetch user profile");
 		this.setStoredUser(data.user);
@@ -895,7 +914,6 @@ function LoginPage({ onLoginSuccess }) {
 		})]
 	});
 }
-var API_BASE$1 = "https://prismq-crm-backend.onrender.com/api";
 function getAuthHeaders() {
 	return {
 		"Content-Type": "application/json",
@@ -904,7 +922,7 @@ function getAuthHeaders() {
 }
 var usersApi = {
 	async getAll() {
-		const res = await fetch(`${API_BASE$1}/users`, { headers: getAuthHeaders() });
+		const res = await fetch(`${API_BASE}/users`, { headers: getAuthHeaders() });
 		if (!res.ok) {
 			const err = await res.json().catch(() => ({}));
 			throw new Error(err.message || "Failed to fetch users. Super Admin access required.");
@@ -912,12 +930,12 @@ var usersApi = {
 		return res.json();
 	},
 	async getOne(id) {
-		const res = await fetch(`${API_BASE$1}/users/${encodeURIComponent(id)}`, { headers: getAuthHeaders() });
+		const res = await fetch(`${API_BASE}/users/${encodeURIComponent(id)}`, { headers: getAuthHeaders() });
 		if (!res.ok) throw new Error("User not found");
 		return res.json();
 	},
 	async create(payload) {
-		const res = await fetch(`${API_BASE$1}/users`, {
+		const res = await fetch(`${API_BASE}/users`, {
 			method: "POST",
 			headers: getAuthHeaders(),
 			body: JSON.stringify(payload)
@@ -929,7 +947,7 @@ var usersApi = {
 		return res.json();
 	},
 	async update(id, payload) {
-		const res = await fetch(`${API_BASE$1}/users/${encodeURIComponent(id)}`, {
+		const res = await fetch(`${API_BASE}/users/${encodeURIComponent(id)}`, {
 			method: "PATCH",
 			headers: getAuthHeaders(),
 			body: JSON.stringify(payload)
@@ -941,7 +959,7 @@ var usersApi = {
 		return res.json();
 	},
 	async remove(id) {
-		const res = await fetch(`${API_BASE$1}/users/${encodeURIComponent(id)}`, {
+		const res = await fetch(`${API_BASE}/users/${encodeURIComponent(id)}`, {
 			method: "DELETE",
 			headers: getAuthHeaders()
 		});
@@ -1690,7 +1708,1679 @@ function EditUserModal({ user, onClose, onUpdated }) {
 		})
 	});
 }
-var API_BASE = "https://prismq-crm-backend.onrender.com/api";
+var suppliersApi = {
+	async findAll() {
+		const res = await fetch(`${API_BASE}/suppliers`);
+		if (!res.ok) throw new Error("Failed to fetch suppliers");
+		return res.json();
+	},
+	async findOne(id) {
+		const res = await fetch(`${API_BASE}/suppliers/${id}`);
+		if (!res.ok) throw new Error("Failed to fetch supplier");
+		return res.json();
+	},
+	async create(data) {
+		const res = await fetch(`${API_BASE}/suppliers`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!res.ok) throw new Error("Failed to create supplier");
+		return res.json();
+	},
+	async update(id, data) {
+		const res = await fetch(`${API_BASE}/suppliers/${id}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!res.ok) throw new Error("Failed to update supplier");
+		return res.json();
+	},
+	async remove(id) {
+		if (!(await fetch(`${API_BASE}/suppliers/${id}`, { method: "DELETE" })).ok) throw new Error("Failed to delete supplier");
+	}
+};
+function SupplierWorkspace() {
+	const [suppliers, setSuppliers] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [feedbackMsg, setFeedbackMsg] = (0, import_react.useState)(null);
+	const [createModalOpen, setCreateModalOpen] = (0, import_react.useState)(false);
+	const [editingSupplier, setEditingSupplier] = (0, import_react.useState)(null);
+	const emptySupplier = {
+		name: "",
+		email: "",
+		phone: "",
+		trn: "",
+		address: "",
+		city: "",
+		country: "",
+		paymentTerms: "",
+		isActive: true
+	};
+	const [formData, setFormData] = (0, import_react.useState)(emptySupplier);
+	const loadSuppliers = async () => {
+		setLoading(true);
+		try {
+			const data = await suppliersApi.findAll();
+			setSuppliers(data);
+		} catch (err) {
+			setFeedbackMsg({
+				type: "error",
+				text: err.message || "Failed to load suppliers"
+			});
+		} finally {
+			setLoading(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		loadSuppliers();
+	}, []);
+	const showFeedback = (text, type = "success") => {
+		setFeedbackMsg({
+			type,
+			text
+		});
+		setTimeout(() => setFeedbackMsg(null), 3500);
+	};
+	const filteredSuppliers = (0, import_react.useMemo)(() => {
+		return suppliers.filter((s) => `${s.name} ${s.email || ""} ${s.phone || ""}`.toLowerCase().includes(query.toLowerCase()));
+	}, [suppliers, query]);
+	const stats = (0, import_react.useMemo)(() => {
+		return {
+			total: suppliers.length,
+			active: suppliers.filter((s) => s.isActive !== false).length,
+			withContact: suppliers.filter((s) => s.email || s.phone).length
+		};
+	}, [suppliers]);
+	const handleCreate = async () => {
+		try {
+			const result = await suppliersApi.create(formData);
+			setSuppliers((prev) => [result, ...prev]);
+			showFeedback(`Supplier ${formData.name} has been added.`);
+			setCreateModalOpen(false);
+			setFormData(emptySupplier);
+		} catch (err) {
+			showFeedback(err.message || "Failed to create supplier", "error");
+		}
+	};
+	const handleUpdate = async () => {
+		if (!editingSupplier) return;
+		try {
+			const result = await suppliersApi.update(editingSupplier._id, formData);
+			setSuppliers((prev) => prev.map((s) => s._id === result._id ? result : s));
+			showFeedback(`Supplier ${formData.name} has been updated.`);
+			setEditingSupplier(null);
+			setCreateModalOpen(false);
+			setFormData(emptySupplier);
+		} catch (err) {
+			showFeedback(err.message || "Failed to update supplier", "error");
+		}
+	};
+	const handleDelete = async (supplierToDelete) => {
+		try {
+			await suppliersApi.remove(supplierToDelete._id);
+			setSuppliers((prev) => prev.filter((s) => s._id !== supplierToDelete._id));
+			showFeedback(`Supplier ${supplierToDelete.name} has been removed.`);
+		} catch (err) {
+			showFeedback(err.message || "Failed to delete supplier", "error");
+		}
+	};
+	const openCreateModal = () => {
+		setEditingSupplier(null);
+		setFormData(emptySupplier);
+		setCreateModalOpen(true);
+	};
+	const openEditModal = (supplier) => {
+		setEditingSupplier(supplier);
+		setFormData(supplier);
+		setCreateModalOpen(true);
+	};
+	const closeModal = () => {
+		setCreateModalOpen(false);
+		setEditingSupplier(null);
+		setFormData(emptySupplier);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 animate-enter",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-end justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl font-semibold",
+					children: "Suppliers"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-xs text-muted-foreground",
+					children: "Manage suppliers, contacts and payment terms saved in MongoDB Atlas."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					onClick: openCreateModal,
+					className: "gap-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), "Add supplier"]
+				})]
+			}),
+			feedbackMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `flex items-center gap-2 rounded-lg border p-3 text-xs ${feedbackMsg.type === "success" ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive"}`,
+				children: [feedbackMsg.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "size-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "size-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: feedbackMsg.text })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid gap-3 sm:grid-cols-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Total Suppliers"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold",
+								children: stats.total
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Live suppliers in Atlas"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Active Suppliers"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-success",
+								children: stats.active
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Currently active"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "With Contact"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-primary",
+								children: stats.withContact
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Have email or phone"
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "border-b border-border p-3",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "searchbox flex max-w-md",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								value: query,
+								onChange: (e) => setQuery(e.target.value),
+								placeholder: "Search suppliers, email or phone..."
+							})]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "overflow-x-auto",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "data-table",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Supplier" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Email" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Phone" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "TRN" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Payment Terms"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Status"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Actions"
+								})
+							] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: filteredSuppliers.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-semibold",
+									children: s.name
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: s.email || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: s.phone || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: s.trn || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right font-mono text-xs",
+									children: s.paymentTerms || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `status ${s.isActive !== false ? "status-success" : "status-neutral"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-1.5 rounded-full bg-current" }), s.isActive !== false ? "Active" : "Inactive"]
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-end gap-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												variant: "ghost",
+												size: "sm",
+												onClick: () => openEditModal(s),
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pen, { className: "size-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												variant: "ghost",
+												size: "sm",
+												className: "hover:text-destructive",
+												onClick: () => handleDelete(s),
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "size-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												variant: "ghost",
+												size: "sm",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, { className: "size-3.5" })
+											})
+										]
+									})
+								})
+							] }, s._id || s.name)) })]
+						}), filteredSuppliers.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-10 text-center text-xs text-muted-foreground",
+							children: query ? "No suppliers match your search." : "No suppliers found. Add your first supplier above."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [filteredSuppliers.length, " suppliers found"] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono",
+							children: "Live synchronization with MongoDB Atlas"
+						})]
+					})
+				]
+			}),
+			createModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 bg-overlay/60 flex items-center justify-center p-4",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "bg-background rounded-lg border border-border shadow-xl w-full max-w-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between border-b border-border p-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-lg font-semibold",
+								children: editingSupplier ? "Edit Supplier" : "Add New Supplier"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "ghost",
+								size: "sm",
+								onClick: closeModal,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Supplier Name *"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.name,
+										onChange: (e) => setFormData({
+											...formData,
+											name: e.target.value
+										}),
+										placeholder: "e.g. ABB Trading LLC"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "TRN"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1 font-mono",
+										value: formData.trn,
+										onChange: (e) => setFormData({
+											...formData,
+											trn: e.target.value
+										}),
+										placeholder: "105124689800001"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Email"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										type: "email",
+										value: formData.email,
+										onChange: (e) => setFormData({
+											...formData,
+											email: e.target.value
+										}),
+										placeholder: "supplier@example.com"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Phone"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.phone,
+										onChange: (e) => setFormData({
+											...formData,
+											phone: e.target.value
+										}),
+										placeholder: "+971 4 123 4567"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium",
+									children: "Address"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									className: "field mt-1 min-h-[60px]",
+									value: formData.address,
+									onChange: (e) => setFormData({
+										...formData,
+										address: e.target.value
+									}),
+									placeholder: "Supplier address..."
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "City"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.city,
+										onChange: (e) => setFormData({
+											...formData,
+											city: e.target.value
+										}),
+										placeholder: "Dubai"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Country"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.country,
+										onChange: (e) => setFormData({
+											...formData,
+											country: e.target.value
+										}),
+										placeholder: "UAE"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium",
+									children: "Payment Terms"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: "field mt-1",
+									value: formData.paymentTerms,
+									onChange: (e) => setFormData({
+										...formData,
+										paymentTerms: e.target.value
+									}),
+									placeholder: "Net 30 days, 50% advance..."
+								})] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2 border-t border-border p-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "outline",
+								onClick: closeModal,
+								children: "Cancel"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								onClick: editingSupplier ? handleUpdate : handleCreate,
+								children: editingSupplier ? "Update" : "Create"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+var customersApi = {
+	async findAll() {
+		const res = await fetch(`${API_BASE}/customers`);
+		if (!res.ok) throw new Error("Failed to fetch customers");
+		return res.json();
+	},
+	async findOne(id) {
+		const res = await fetch(`${API_BASE}/customers/${id}`);
+		if (!res.ok) throw new Error("Failed to fetch customer");
+		return res.json();
+	},
+	async create(data) {
+		const res = await fetch(`${API_BASE}/customers`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!res.ok) throw new Error("Failed to create customer");
+		return res.json();
+	},
+	async update(id, data) {
+		const res = await fetch(`${API_BASE}/customers/${id}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!res.ok) throw new Error("Failed to update customer");
+		return res.json();
+	},
+	async remove(id) {
+		if (!(await fetch(`${API_BASE}/customers/${id}`, { method: "DELETE" })).ok) throw new Error("Failed to delete customer");
+	}
+};
+function CustomerWorkspace() {
+	const [customers, setCustomers] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [feedbackMsg, setFeedbackMsg] = (0, import_react.useState)(null);
+	const [createModalOpen, setCreateModalOpen] = (0, import_react.useState)(false);
+	const [editingCustomer, setEditingCustomer] = (0, import_react.useState)(null);
+	const emptyCustomer = {
+		name: "",
+		email: "",
+		phone: "",
+		trn: "",
+		address: "",
+		city: "",
+		country: "",
+		paymentTerms: "",
+		isActive: true
+	};
+	const [formData, setFormData] = (0, import_react.useState)(emptyCustomer);
+	const loadCustomers = async () => {
+		setLoading(true);
+		try {
+			const data = await customersApi.findAll();
+			setCustomers(data);
+		} catch (err) {
+			setFeedbackMsg({
+				type: "error",
+				text: err.message || "Failed to load customers"
+			});
+		} finally {
+			setLoading(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		loadCustomers();
+	}, []);
+	const showFeedback = (text, type = "success") => {
+		setFeedbackMsg({
+			type,
+			text
+		});
+		setTimeout(() => setFeedbackMsg(null), 3500);
+	};
+	const filteredCustomers = (0, import_react.useMemo)(() => {
+		return customers.filter((c) => `${c.name} ${c.email || ""} ${c.phone || ""}`.toLowerCase().includes(query.toLowerCase()));
+	}, [customers, query]);
+	const stats = (0, import_react.useMemo)(() => {
+		return {
+			total: customers.length,
+			active: customers.filter((c) => c.isActive !== false).length,
+			withContact: customers.filter((c) => c.email || c.phone).length,
+			totalBalance: customers.reduce((sum, c) => sum + (c.balance ?? 0), 0)
+		};
+	}, [customers]);
+	const handleCreate = async () => {
+		try {
+			const result = await customersApi.create(formData);
+			setCustomers((prev) => [result, ...prev]);
+			showFeedback(`Customer ${formData.name} has been added.`);
+			setCreateModalOpen(false);
+			setFormData(emptyCustomer);
+		} catch (err) {
+			showFeedback(err.message || "Failed to create customer", "error");
+		}
+	};
+	const handleUpdate = async () => {
+		if (!editingCustomer) return;
+		try {
+			const result = await customersApi.update(editingCustomer._id, formData);
+			setCustomers((prev) => prev.map((c) => c._id === result._id ? result : c));
+			showFeedback(`Customer ${formData.name} has been updated.`);
+			setEditingCustomer(null);
+			setCreateModalOpen(false);
+			setFormData(emptyCustomer);
+		} catch (err) {
+			showFeedback(err.message || "Failed to update customer", "error");
+		}
+	};
+	const handleDelete = async (customerToDelete) => {
+		try {
+			await customersApi.remove(customerToDelete._id);
+			setCustomers((prev) => prev.filter((c) => c._id !== customerToDelete._id));
+			showFeedback(`Customer ${customerToDelete.name} has been removed.`);
+		} catch (err) {
+			showFeedback(err.message || "Failed to delete customer", "error");
+		}
+	};
+	const openCreateModal = () => {
+		setEditingCustomer(null);
+		setFormData(emptyCustomer);
+		setCreateModalOpen(true);
+	};
+	const openEditModal = (customer) => {
+		setEditingCustomer(customer);
+		setFormData(customer);
+		setCreateModalOpen(true);
+	};
+	const closeModal = () => {
+		setCreateModalOpen(false);
+		setEditingCustomer(null);
+		setFormData(emptyCustomer);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 animate-enter",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-end justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl font-semibold",
+					children: "Customers"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-xs text-muted-foreground",
+					children: "Manage customers, contacts and payment terms saved in MongoDB Atlas."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					onClick: openCreateModal,
+					className: "gap-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), "Add customer"]
+				})]
+			}),
+			feedbackMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `flex items-center gap-2 rounded-lg border p-3 text-xs ${feedbackMsg.type === "success" ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive"}`,
+				children: [feedbackMsg.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "size-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "size-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: feedbackMsg.text })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid gap-3 sm:grid-cols-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Total Customers"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold",
+								children: stats.total
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Live customers in Atlas"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Active Customers"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-success",
+								children: stats.active
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Currently active"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "With Contact"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-primary",
+								children: stats.withContact
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Have email or phone"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Total Balance"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-warning",
+								children: ["AED ", stats.totalBalance.toLocaleString("en-AE", { minimumFractionDigits: 2 })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Outstanding payments"
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "border-b border-border p-3",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "searchbox flex max-w-md",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								value: query,
+								onChange: (e) => setQuery(e.target.value),
+								placeholder: "Search customers, email or phone..."
+							})]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "overflow-x-auto",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "data-table",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Customer" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Code" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Email" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Phone" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "TRN" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Payment Terms"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Status"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Actions"
+								})
+							] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: filteredCustomers.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-semibold",
+									children: c.name
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: c.code || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: c.email || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: c.phone || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px]",
+									children: c.trn || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right font-mono text-xs",
+									children: c.paymentTerms || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `status ${c.isActive !== false ? "status-success" : "status-neutral"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-1.5 rounded-full bg-current" }), c.isActive !== false ? "Active" : "Inactive"]
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-end gap-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												variant: "ghost",
+												size: "sm",
+												onClick: () => openEditModal(c),
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pen, { className: "size-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												variant: "ghost",
+												size: "sm",
+												className: "hover:text-destructive",
+												onClick: () => handleDelete(c),
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "size-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+												variant: "ghost",
+												size: "sm",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, { className: "size-3.5" })
+											})
+										]
+									})
+								})
+							] }, c._id || c.name)) })]
+						}), filteredCustomers.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-10 text-center text-xs text-muted-foreground",
+							children: query ? "No customers match your search." : "No customers found. Add your first customer above."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [filteredCustomers.length, " customers found"] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono",
+							children: "Live synchronization with MongoDB Atlas"
+						})]
+					})
+				]
+			}),
+			createModalOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 bg-overlay/60 flex items-center justify-center p-4",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "bg-background rounded-lg border border-border shadow-xl w-full max-w-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between border-b border-border p-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-lg font-semibold",
+								children: editingCustomer ? "Edit Customer" : "Add New Customer"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "ghost",
+								size: "sm",
+								onClick: closeModal,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 space-y-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Customer Name *"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.name,
+										onChange: (e) => setFormData({
+											...formData,
+											name: e.target.value
+										}),
+										placeholder: "e.g. Horizon Hospitality LLC"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Customer ID / Code"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1 font-mono",
+										value: formData.code || "",
+										onChange: (e) => setFormData({
+											...formData,
+											code: e.target.value
+										}),
+										placeholder: "e.g. PTC-1001"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Email"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										type: "email",
+										value: formData.email || "",
+										onChange: (e) => setFormData({
+											...formData,
+											email: e.target.value
+										}),
+										placeholder: "customer@example.com"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Phone"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.phone || "",
+										onChange: (e) => setFormData({
+											...formData,
+											phone: e.target.value
+										}),
+										placeholder: "+971 4 123 4567"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "TRN"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1 font-mono",
+										value: formData.trn || "",
+										onChange: (e) => setFormData({
+											...formData,
+											trn: e.target.value
+										}),
+										placeholder: "105124689800001"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Address"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+										className: "field mt-1 min-h-[60px]",
+										value: formData.address || "",
+										onChange: (e) => setFormData({
+											...formData,
+											address: e.target.value
+										}),
+										placeholder: "Customer address..."
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid gap-4 md:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "City"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.city || "",
+										onChange: (e) => setFormData({
+											...formData,
+											city: e.target.value
+										}),
+										placeholder: "Dubai"
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium",
+										children: "Country"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										className: "field mt-1",
+										value: formData.country || "",
+										onChange: (e) => setFormData({
+											...formData,
+											country: e.target.value
+										}),
+										placeholder: "UAE"
+									})] })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium",
+									children: "Payment Terms"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: "field mt-1",
+									value: formData.paymentTerms || "",
+									onChange: (e) => setFormData({
+										...formData,
+										paymentTerms: e.target.value
+									}),
+									placeholder: "Net 30 days, 50% advance..."
+								})] })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2 border-t border-border p-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "outline",
+								onClick: closeModal,
+								children: "Cancel"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								onClick: editingCustomer ? handleUpdate : handleCreate,
+								children: editingCustomer ? "Update" : "Create"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
+var productsApi = {
+	async findAll(search) {
+		const url = search ? `${API_BASE}/products?search=${encodeURIComponent(search)}` : `${API_BASE}/products`;
+		const res = await fetch(url);
+		if (!res.ok) throw new Error("Failed to fetch products");
+		return res.json();
+	},
+	async findOne(id) {
+		const res = await fetch(`${API_BASE}/products/${id}`);
+		if (!res.ok) throw new Error("Failed to fetch product");
+		return res.json();
+	},
+	async findByCode(code) {
+		const res = await fetch(`${API_BASE}/products/code/${code}`);
+		if (!res.ok) throw new Error("Failed to fetch product by code");
+		return res.json();
+	},
+	async create(data) {
+		const res = await fetch(`${API_BASE}/products`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!res.ok) throw new Error("Failed to create product");
+		return res.json();
+	},
+	async update(id, data) {
+		const res = await fetch(`${API_BASE}/products/${id}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!res.ok) throw new Error("Failed to update product");
+		return res.json();
+	},
+	async remove(id) {
+		if (!(await fetch(`${API_BASE}/products/${id}`, { method: "DELETE" })).ok) throw new Error("Failed to delete product");
+	},
+	async getStock() {
+		const res = await fetch(`${API_BASE}/products/stock`);
+		if (!res.ok) throw new Error("Failed to fetch stock data");
+		return res.json();
+	}
+};
+function WarehouseWorkspace() {
+	const [products, setProducts] = (0, import_react.useState)([]);
+	const [stockData, setStockData] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [query, setQuery] = (0, import_react.useState)("");
+	const loadData = async () => {
+		setLoading(true);
+		try {
+			const [productsList, stock] = await Promise.all([productsApi.findAll(), productsApi.getStock()]);
+			setProducts(productsList);
+			setStockData(stock);
+		} catch (err) {
+			console.error("Failed to load warehouse data:", err);
+		} finally {
+			setLoading(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		loadData();
+	}, []);
+	const filteredProducts = (0, import_react.useMemo)(() => {
+		return products.filter((p) => `${p.name} ${p.code || ""}`.toLowerCase().includes(query.toLowerCase()));
+	}, [products, query]);
+	const lowStockProducts = (0, import_react.useMemo)(() => {
+		if (!stockData) return [];
+		return stockData.lowStock || [];
+	}, [stockData]);
+	const stats = (0, import_react.useMemo)(() => {
+		if (!stockData) return {
+			totalProducts: 0,
+			totalValue: 0,
+			lowStockCount: 0,
+			availableCount: 0
+		};
+		const total = stockData.totalProducts || 0;
+		const lowStock = lowStockProducts.length;
+		return {
+			totalProducts: total,
+			totalValue: stockData.totalValue || 0,
+			lowStockCount: lowStock,
+			availableCount: total - lowStock
+		};
+	}, [stockData, lowStockProducts]);
+	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "space-y-4 animate-enter",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "glass-panel p-8 text-center",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "mx-auto mb-2 h-8 w-8 text-muted-foreground animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-muted-foreground",
+				children: "Loading warehouse inventory..."
+			})]
+		})
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 animate-enter",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex items-end justify-between",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl font-semibold",
+					children: "Warehouse & Inventory"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-xs text-muted-foreground",
+					children: "Stock levels, quantity on hand and low stock alerts from MongoDB Atlas."
+				})] })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid gap-3 sm:grid-cols-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Total Products"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold",
+								children: stats.totalProducts
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Unique SKUs"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Total Value"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold",
+								children: ["AED ", stockData?.totalValue ? stockData.totalValue.toLocaleString("en-AE", { minimumFractionDigits: 2 }) : "0"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Current inventory value"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4 border-destructive/30",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Low Stock Alerts"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-destructive",
+								children: stats.lowStockCount
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Below reorder level"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "section-label",
+								children: "Available"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 font-mono text-2xl font-semibold text-success",
+								children: stats.availableCount
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-[10px] text-muted-foreground",
+								children: "Above minimum levels"
+							})
+						]
+					})
+				]
+			}),
+			lowStockProducts.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between border-b border-border p-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "h-5 w-5 text-destructive" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							className: "text-lg font-semibold",
+							children: "Low Stock Alerts"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs text-muted-foreground",
+						children: [lowStockProducts.length, " items"]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "overflow-x-auto",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "data-table",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Product" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Code" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Qty on Hand"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Reordering Level"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Value"
+							})
+						] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: lowStockProducts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "font-semibold",
+								children: p.name
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "font-mono text-[11px]",
+								children: p.code || "—"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "text-right font-mono text-danger",
+								children: p.quantityOnHand ?? 0
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "text-right font-mono",
+								children: p.reorderLevel ?? 0
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+								className: "text-right font-mono",
+								children: ["AED ", ((p.quantityOnHand ?? 0) * (p.price ?? 0)).toLocaleString("en-AE", { minimumFractionDigits: 2 })]
+							})
+						] }, p._id)) })]
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "border-b border-border p-3",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-xs font-semibold",
+								children: "All Products (MongoDB Atlas)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "searchbox flex min-w-64",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									value: query,
+									onChange: (e) => setQuery(e.target.value),
+									placeholder: "Search products..."
+								})]
+							})]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "overflow-x-auto",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "data-table",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Product" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Code" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Supplier" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Qty on Hand"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Reserved"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Reorder Level"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Unit Price"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									className: "text-right",
+									children: "Value"
+								})
+							] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: filteredProducts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-semibold",
+									children: p.name
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px] text-muted-foreground",
+									children: p.code || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-sm",
+									children: p.supplierName || p.supplier || "—"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right font-mono",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: p.quantityOnHand <= (p.reorderLevel || 0) ? "text-danger" : "text-success",
+										children: p.quantityOnHand ?? 0
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right font-mono text-muted-foreground",
+									children: p.reservedQty ?? 0
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right font-mono",
+									children: p.reorderLevel ?? 0
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "text-right font-mono",
+									children: ["AED ", p.price?.toLocaleString("en-AE", { minimumFractionDigits: 2 }) ?? "0"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+									className: "text-right font-mono",
+									children: ["AED ", ((p.quantityOnHand ?? 0) * (p.price ?? 0)).toLocaleString("en-AE", { minimumFractionDigits: 2 })]
+								})
+							] }, p._id)) })]
+						}), filteredProducts.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-10 text-center text-xs text-muted-foreground",
+							children: query ? "No products match your search." : "No products found. Add products through Purchases."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [filteredProducts.length, " products in inventory"] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono",
+							children: "Live synchronization with MongoDB Atlas"
+						})]
+					})
+				]
+			})
+		]
+	});
+}
+var purchasePostsApi = {
+	async findAll() {
+		const res = await fetch(`${API_BASE}/purchase-posts`);
+		if (!res.ok) throw new Error("Failed to fetch purchase posts");
+		return res.json();
+	},
+	async postPo(payload) {
+		const res = await fetch(`${API_BASE}/purchase-posts`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload)
+		});
+		if (!res.ok) {
+			const errBody = await res.json().catch(() => ({}));
+			const msg = Array.isArray(errBody.message) ? errBody.message.join(", ") : errBody.message || "Failed to post Purchase Order to warehouse";
+			throw new Error(msg);
+		}
+		return res.json();
+	}
+};
+function PurchasePostWorkspace({ invoices, postedBy, onPosted, onOpenPo, embedded = false }) {
+	const [posts, setPosts] = (0, import_react.useState)([]);
+	const [loading, setLoading] = (0, import_react.useState)(true);
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [selectedPo, setSelectedPo] = (0, import_react.useState)(null);
+	const [notes, setNotes] = (0, import_react.useState)("");
+	const [submitting, setSubmitting] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)(null);
+	const loadPosts = async () => {
+		setLoading(true);
+		try {
+			const data = await purchasePostsApi.findAll();
+			setPosts(data);
+		} catch (err) {
+			setFeedback({
+				type: "error",
+				text: err.message || "Failed to load purchase posts"
+			});
+		} finally {
+			setLoading(false);
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		loadPosts();
+	}, []);
+	const purchaseOrders = (0, import_react.useMemo)(() => invoices.filter((i) => i.kind === "Purchase Order"), [invoices]);
+	const pendingPos = (0, import_react.useMemo)(() => {
+		const q = query.trim().toLowerCase();
+		return purchaseOrders.filter((po) => {
+			if (po.status === "Posted") return false;
+			if (!q) return true;
+			return `${po.no} ${po.customer}`.toLowerCase().includes(q);
+		});
+	}, [purchaseOrders, query]);
+	const filteredPosts = (0, import_react.useMemo)(() => {
+		const q = query.trim().toLowerCase();
+		if (!q) return posts;
+		return posts.filter((p) => `${p.postNumber} ${p.poNumber} ${p.supplierName}`.toLowerCase().includes(q));
+	}, [posts, query]);
+	const totalUnitsPosted = (0, import_react.useMemo)(() => posts.reduce((sum, p) => sum + p.items.reduce((s, it) => s + (it.qty || 0), 0), 0), [posts]);
+	const handleConfirmPost = async () => {
+		if (!selectedPo) return;
+		setSubmitting(true);
+		setFeedback(null);
+		try {
+			const res = await purchasePostsApi.postPo({
+				poIdOrNo: selectedPo._id || selectedPo.no,
+				...notes.trim() ? { notes: notes.trim() } : {},
+				...postedBy ? { postedBy } : {}
+			});
+			const summary = `Posted ${selectedPo.no} (${res.purchasePost.postNumber}): ${res.productsUpdated} updated, ${res.productsCreated} created in Warehouse.`;
+			setFeedback({
+				type: "success",
+				text: summary
+			});
+			setPosts((prev) => [res.purchasePost, ...prev]);
+			setSelectedPo(null);
+			setNotes("");
+			onPosted(selectedPo.no, summary);
+		} catch (err) {
+			setFeedback({
+				type: "error",
+				text: err.message || "Failed to post PO"
+			});
+		} finally {
+			setSubmitting(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4 animate-enter",
+		children: [
+			!embedded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-end justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl font-semibold",
+					children: "Purchase Post"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-xs text-muted-foreground",
+					children: "Receive Purchase Orders and post their line items directly into Warehouse inventory."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "searchbox w-full sm:w-72",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						value: query,
+						onChange: (e) => setQuery(e.target.value),
+						placeholder: "Search PO number or supplier..."
+					})]
+				})]
+			}),
+			feedback && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `flex items-center justify-between rounded-md border px-3 py-2 text-xs ${feedback.type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : "border-red-500/30 bg-red-500/10 text-red-700"}`,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "flex items-center gap-2",
+					children: [feedback.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "size-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "size-4" }), feedback.text]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => setFeedback(null),
+					className: "opacity-70 hover:opacity-100",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-3.5" })
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid gap-3 md:grid-cols-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] font-semibold uppercase text-muted-foreground",
+							children: "Pending POs to Post"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 font-mono text-2xl font-semibold text-primary",
+							children: pendingPos.length
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] font-semibold uppercase text-muted-foreground",
+							children: "Posted Receipts"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 font-mono text-2xl font-semibold",
+							children: posts.length
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "glass-panel p-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] font-semibold uppercase text-muted-foreground",
+							children: "Units Added to Warehouse"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 font-mono text-2xl font-semibold",
+							children: totalUnitsPosted
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "border-b border-border px-4 py-3",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-sm font-semibold",
+						children: "Pending Purchase Orders (Ready to Post)"
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "overflow-x-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "data-table",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "PO Number" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Supplier" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Date" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Items"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Amount (AED)"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Action"
+							})
+						] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: pendingPos.map((po) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							onClick: () => onOpenPo(po),
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px] font-semibold text-primary",
+									children: po.no
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-medium",
+									children: po.customer
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "font-mono text-[11px] text-muted-foreground",
+									children: po.date
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right font-mono text-[11px]",
+									children: po.lines?.length ?? 0
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "tnum text-right font-mono font-semibold",
+									children: new Intl.NumberFormat("en-AE", { minimumFractionDigits: 2 }).format(po.amount || 0)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+									className: "text-right",
+									onClick: (e) => e.stopPropagation(),
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+										size: "sm",
+										onClick: () => {
+											setSelectedPo(po);
+											setNotes("");
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackageCheck, { className: "size-3.5" }), "Post PO"]
+									})
+								})
+							]
+						}, po.no)) })]
+					}), pendingPos.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-8 text-center text-xs text-muted-foreground",
+						children: "No pending Purchase Orders to post."
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "border-b border-border px-4 py-3",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-sm font-semibold",
+						children: "Posted Purchase History"
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "overflow-x-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						className: "data-table",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Post #" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "PO Number" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Supplier" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Posted Date" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Items"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Total Qty"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+								className: "text-right",
+								children: "Posted By"
+							})
+						] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: filteredPosts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "font-mono text-[11px] font-semibold text-primary",
+								children: p.postNumber
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "font-mono text-[11px]",
+								children: p.poNumber
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "font-medium",
+								children: p.supplierName
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "font-mono text-[11px] text-muted-foreground",
+								children: p.postedDate
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "text-right font-mono text-[11px]",
+								children: p.items.length
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "text-right font-mono font-semibold",
+								children: p.items.reduce((s, it) => s + (it.qty || 0), 0)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+								className: "text-right text-xs text-muted-foreground",
+								children: p.postedBy || "System"
+							})
+						] }, p._id)) })]
+					}), !loading && filteredPosts.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-8 text-center text-xs text-muted-foreground",
+						children: "No Purchase Orders have been posted to the warehouse yet."
+					})]
+				})]
+			}),
+			selectedPo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "glass-panel w-full max-w-lg overflow-hidden p-5 space-y-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-base font-semibold",
+								children: "Post Purchase Order to Warehouse"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs text-muted-foreground mt-0.5",
+								children: [
+									"PO ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono font-semibold text-foreground",
+										children: selectedPo.no
+									}),
+									" · ",
+									selectedPo.customer
+								]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setSelectedPo(null),
+								className: "text-muted-foreground hover:text-foreground",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "max-h-52 overflow-y-auto rounded-md border border-border",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+								className: "data-table",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Code" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Product" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "text-right",
+										children: "Qty"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "text-right",
+										children: "Unit"
+									})
+								] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: (selectedPo.lines || []).map((ln, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "font-mono text-[11px]",
+										children: ln.code || "AUTO"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: ln.desc }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "text-right font-mono font-semibold",
+										children: ln.qty
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										className: "text-right text-xs",
+										children: ln.unit
+									})
+								] }, idx)) })]
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "text-xs font-medium",
+							children: "Receiving Notes (optional)"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							className: "field mt-1",
+							value: notes,
+							onChange: (e) => setNotes(e.target.value),
+							placeholder: "e.g. Verified quantity & condition on arrival"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-end gap-2 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "outline",
+								onClick: () => setSelectedPo(null),
+								disabled: submitting,
+								children: "Cancel"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+								onClick: handleConfirmPost,
+								disabled: submitting,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackageCheck, { className: "size-4" }), submitting ? "Posting..." : "Confirm & Add to Warehouse"]
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+}
 var invoicesApi = {
 	async getAll(params) {
 		const url = new URL(`${API_BASE}/invoices`);
@@ -1739,228 +3429,211 @@ var invoicesApi = {
 		return res.json();
 	}
 };
-var defaultInvoices = [
-	{
-		no: "SI-DXB-2026-000123",
-		customer: "Asteria Villas LLC",
-		date: "18 Sep 2026",
-		due: "18 Oct 2026",
-		amount: 89250,
-		subtotal: 86e3,
-		discount: 1e3,
-		vat: 4250,
-		status: "Sent",
-		kind: "Tax Invoice",
-		address: "Villa 14, Palm Jumeirah, Dubai",
-		trn: "100512468900003",
-		terms: "Net 30 days",
-		preparedBy: "Rizvan K",
-		lines: [
-			{
-				id: 1,
-				code: "KNX-PS640",
-				desc: "KNX Power Supply 640mA",
-				unit: "NOS",
-				qty: 4,
-				price: 2450
-			},
-			{
-				id: 2,
-				code: "DIN-ACT-12",
-				desc: "12-channel actuator with manual override",
-				unit: "NOS",
-				qty: 8,
-				price: 3150
-			},
-			{
-				id: 3,
-				code: "SEN-OCC-360",
-				desc: "Ceiling 360 Presence Detector",
-				unit: "NOS",
-				qty: 25,
-				price: 2040
-			}
-		]
-	},
-	{
-		no: "SI-DXB-2026-000122",
-		customer: "Al Noor Properties",
-		date: "16 Sep 2026",
-		due: "16 Oct 2026",
-		amount: 126840,
-		subtotal: 121800,
-		discount: 1e3,
-		vat: 6040,
-		status: "Partially Paid",
-		kind: "Tax Invoice",
-		address: "Tower B, Business Bay, Dubai",
-		trn: "100426810700003",
-		terms: "Net 30 days",
-		preparedBy: "Fathima A.",
-		lines: [{
-			id: 1,
-			code: "DALI-GW-2CH",
-			desc: "DALI Gateway Plus Dual Channel",
-			unit: "NOS",
-			qty: 12,
-			price: 4200
-		}, {
-			id: 2,
-			code: "TOUCH-10-IP",
-			desc: "10-inch Smart IP Touch Panel",
-			unit: "NOS",
-			qty: 6,
-			price: 12740
-		}]
-	},
-	{
-		no: "PT-100112291-R1",
-		customer: "Maison Eight Interiors",
-		date: "15 Sep 2026",
-		due: "22 Sep 2026",
-		amount: 244650,
-		subtotal: 235e3,
-		discount: 2e3,
-		vat: 11650,
-		status: "Accepted",
-		kind: "Quotation",
-		address: "Al Quoz Industrial 3, Dubai",
-		trn: "100317422000003",
-		terms: "50% advance, balance on delivery",
-		notes: "Prices valid for 30 days. Subject to site visit confirmation.",
-		scope: "Civil works, painting, and external cabling are not included.",
-		preparedBy: "Yousef Nasser",
-		lines: [{
-			id: 1,
-			code: "ARCH-LUX-PKG",
-			desc: "Architectural Lighting Automation Suite",
-			unit: "LOT",
-			qty: 1,
-			price: 18e4
-		}, {
-			id: 2,
-			code: "SRV-COMM-ENG",
-			desc: "On-site Commissioning & Programming",
-			unit: "DAYS",
-			qty: 10,
-			price: 5500
-		}]
-	},
-	{
-		no: "PT2026-PO2070",
-		customer: "ABB Industries LLC",
-		date: "12 Sep 2026",
-		due: "—",
-		amount: 48200,
-		subtotal: 46e3,
-		discount: 100,
-		vat: 2300,
-		status: "Pending Approval",
-		kind: "Purchase Order",
-		address: "Jebel Ali Free Zone, Dubai",
-		trn: "100192837400003",
-		terms: "Net 45 days",
-		notes: "Supply as per standard OEM warranty terms.",
-		preparedBy: "Mahmoud R.",
-		lines: [{
-			id: 1,
-			code: "ABB-M-BUS",
-			desc: "ABB M-Bus Level Converter",
-			unit: "NOS",
-			qty: 5,
-			price: 3800
-		}, {
-			id: 2,
-			code: "ABB-PWR-SUP",
-			desc: "Regulated Auxiliary DC Supply 30V",
-			unit: "NOS",
-			qty: 10,
-			price: 2700
-		}]
-	},
-	{
-		no: "DN-DXB-2026-000088",
-		customer: "Horizon Hospitality",
-		date: "10 Sep 2026",
-		due: "—",
-		amount: 35620,
-		subtotal: 35620,
-		discount: 0,
-		vat: 0,
-		status: "Sent",
-		kind: "Delivery Note",
-		address: "Downtown Dubai Boulevard",
-		trn: "100298744100003",
-		terms: "Immediate receipt signoff required",
-		preparedBy: "Sarah Khan",
-		lines: [{
-			id: 1,
-			code: "VALVE-CTRL-01",
-			desc: "FCU Modbus Actuating Valves 24V",
-			unit: "NOS",
-			qty: 20,
-			price: 1781
-		}]
-	},
-	{
-		no: "SI-DXB-2026-000118",
-		customer: "Horizon Hospitality",
-		date: "04 Aug 2026",
-		due: "03 Sep 2026",
-		amount: 35620,
-		subtotal: 34e3,
-		discount: 0,
-		vat: 1620,
-		status: "Overdue",
-		kind: "Tax Invoice",
-		address: "Downtown Dubai Boulevard",
-		trn: "100298744100003",
-		terms: "Net 30 days",
-		preparedBy: "Rizvan K",
-		lines: [{
-			id: 1,
-			code: "VALVE-CTRL-01",
-			desc: "FCU Modbus Actuating Valves 24V",
-			unit: "NOS",
-			qty: 20,
-			price: 1700
-		}]
+var autoTable$1 = typeof autoTable === "function" ? autoTable : autoTable;
+var money$1 = (v) => v.toLocaleString("en-AE", {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2
+});
+async function toDataUrl(url) {
+	try {
+		const fullUrl = typeof window !== "undefined" && url.startsWith("/") ? `${window.location.origin}${url}` : url;
+		const blob = await (await fetch(fullUrl)).blob();
+		return await new Promise((resolve) => {
+			const reader = new FileReader();
+			reader.onloadend = () => resolve(String(reader.result));
+			reader.onerror = () => resolve(null);
+			reader.readAsDataURL(blob);
+		});
+	} catch {
+		return null;
 	}
-];
-var baseCustomers = [
-	{
-		code: "PTC-1048",
-		name: "Asteria Villas LLC",
-		trn: "100512468900003",
-		contact: "Omar Al Mazrouei",
-		balance: 89250,
-		status: "Active"
-	},
-	{
-		code: "PTC-1041",
-		name: "Al Noor Properties",
-		trn: "100426810700003",
-		contact: "Sarah Khan",
-		balance: 74840,
-		status: "Active"
-	},
-	{
-		code: "PTC-1035",
-		name: "Maison Eight Interiors",
-		trn: "100317422000003",
-		contact: "Leila George",
-		balance: 0,
-		status: "Active"
-	},
-	{
-		code: "PTC-1027",
-		name: "Horizon Hospitality",
-		trn: "100298744100003",
-		contact: "Yousef Nasser",
-		balance: 35620,
-		status: "On hold"
+}
+async function createDocumentPdf(doc) {
+	const pdf = new import_jspdf_node_min.jsPDF({
+		unit: "pt",
+		format: "a4"
+	});
+	const pageWidth = pdf.internal.pageSize.getWidth();
+	const margin = 40;
+	if (doc.logoUrl) {
+		const data = await toDataUrl(doc.logoUrl);
+		if (data) try {
+			let logoWidth = 71;
+			let logoHeight = 55;
+			try {
+				const imgProps = pdf.getImageProperties(data);
+				if (imgProps.width && imgProps.height) {
+					const aspect = imgProps.width / imgProps.height;
+					const maxW = 140;
+					const maxH = 55;
+					if (aspect > maxW / maxH) {
+						logoWidth = maxW;
+						logoHeight = maxW / aspect;
+					} else {
+						logoHeight = maxH;
+						logoWidth = maxH * aspect;
+					}
+				}
+			} catch {}
+			pdf.addImage(data, "PNG", margin, 36, logoWidth, logoHeight);
+		} catch {}
 	}
-];
+	pdf.setFont("helvetica", "bold");
+	pdf.setFontSize(16);
+	pdf.text(doc.type.toUpperCase(), pageWidth - margin, 52, { align: "right" });
+	pdf.setFont("helvetica", "normal");
+	pdf.setFontSize(10);
+	pdf.text(doc.number, pageWidth - margin, 68, { align: "right" });
+	pdf.setFontSize(8);
+	pdf.setTextColor(110);
+	pdf.text("TRN 105124689800001", pageWidth - margin, 82, { align: "right" });
+	pdf.text("Dubai, United Arab Emirates", pageWidth - margin, 93, { align: "right" });
+	pdf.setTextColor(30);
+	let y = 120;
+	pdf.setFontSize(8);
+	pdf.setTextColor(110);
+	pdf.text(doc.type === "Purchase Order" ? "VENDOR / SUPPLIER" : "BILL TO", margin, y);
+	pdf.text("DOCUMENT DETAILS", pageWidth / 2 + 20, y);
+	pdf.setTextColor(30);
+	pdf.setFontSize(10);
+	pdf.setFont("helvetica", "bold");
+	pdf.text(doc.customer || "-", margin, y + 15);
+	pdf.setFont("helvetica", "normal");
+	pdf.setFontSize(9);
+	pdf.text(doc.address || "-", margin, y + 29);
+	pdf.text(doc.trn || "-", margin, y + 42);
+	[
+		["Document date", doc.docDate],
+		["Due date", doc.dueDate],
+		["LPO number", doc.lpo],
+		["Payment terms", doc.terms]
+	].forEach(([k, v], i) => {
+		pdf.setTextColor(110);
+		pdf.text(k, pageWidth / 2 + 20, y + 15 + i * 13);
+		pdf.setTextColor(30);
+		pdf.text(v || "-", pageWidth - margin, y + 15 + i * 13, { align: "right" });
+	});
+	autoTable$1(pdf, {
+		head: doc.priced ? [[
+			"Code",
+			"Description",
+			"Unit",
+			"Qty",
+			"Unit price",
+			"Value"
+		]] : [[
+			"Code",
+			"Description",
+			"Unit",
+			"Qty"
+		]],
+		body: doc.lines.map((l) => doc.priced ? [
+			l.code,
+			l.desc,
+			l.unit,
+			String(l.qty),
+			money$1(l.price),
+			money$1(l.qty * l.price)
+		] : [
+			l.code,
+			l.desc,
+			l.unit,
+			String(l.qty)
+		]),
+		startY: y + 75,
+		margin: {
+			left: margin,
+			right: margin
+		},
+		styles: {
+			fontSize: 9,
+			cellPadding: 6
+		},
+		headStyles: {
+			fillColor: [
+				17,
+				45,
+				92
+			],
+			textColor: 255,
+			fontSize: 8
+		},
+		columnStyles: doc.priced ? {
+			3: { halign: "right" },
+			4: { halign: "right" },
+			5: { halign: "right" }
+		} : { 3: { halign: "right" } }
+	});
+	y = pdf.lastAutoTable.finalY + 20;
+	if (doc.priced) {
+		const subtotal = doc.lines.reduce((s, l) => s + l.qty * l.price, 0);
+		const net = Math.max(subtotal - doc.discount, 0);
+		const vat = net * .05;
+		const rows = [
+			["Total value", money$1(subtotal)],
+			["Special discount", money$1(doc.discount)],
+			["VAT 5%", money$1(vat)]
+		];
+		pdf.setFontSize(9);
+		rows.forEach(([k, v], i) => {
+			pdf.setTextColor(110);
+			pdf.text(k, pageWidth - margin - 150, y + i * 14);
+			pdf.setTextColor(30);
+			pdf.text(v, pageWidth - margin, y + i * 14, { align: "right" });
+		});
+		y += rows.length * 14 + 6;
+		pdf.setFont("helvetica", "bold");
+		pdf.setFontSize(11);
+		pdf.text("Net value", pageWidth - margin - 150, y);
+		pdf.text(`AED ${money$1(net + vat)}`, pageWidth - margin, y, { align: "right" });
+		pdf.setFont("helvetica", "normal");
+		y += 24;
+	}
+	const blocks = [
+		["Notes & terms", doc.notes],
+		["Not in our scope", doc.scope],
+		["Additional notes", doc.extraNotes]
+	];
+	pdf.setFontSize(9);
+	for (const [label, text] of blocks) {
+		if (!text || !text.trim()) continue;
+		if (y > pdf.internal.pageSize.getHeight() - 120) {
+			pdf.addPage();
+			y = margin;
+		}
+		pdf.setTextColor(110);
+		pdf.setFontSize(8);
+		pdf.text(label.toUpperCase(), margin, y);
+		pdf.setTextColor(30);
+		pdf.setFontSize(9);
+		const wrapped = pdf.splitTextToSize(text, pageWidth - 80);
+		pdf.text(wrapped, margin, y + 13);
+		y += 13 + wrapped.length * 12 + 12;
+	}
+	if (y > pdf.internal.pageSize.getHeight() - 90) {
+		pdf.addPage();
+		y = margin;
+	}
+	pdf.setTextColor(110);
+	pdf.setFontSize(8);
+	pdf.text("PREPARED BY", margin, y + 10);
+	pdf.setTextColor(30);
+	pdf.setFontSize(9);
+	pdf.text(doc.preparedBy, margin, y + 24);
+	pdf.setDrawColor(180);
+	pdf.line(pageWidth - margin - 140, y + 40, pageWidth - margin, y + 40);
+	pdf.setTextColor(110);
+	pdf.setFontSize(8);
+	pdf.text("Authorized signature", pageWidth - margin - 70, y + 52, { align: "center" });
+	return pdf;
+}
+async function downloadDocumentPdf(doc) {
+	(await createDocumentPdf(doc)).save(`${doc.number.replace(/[^\w-]+/g, "-")}-${doc.type.replace(/\s+/g, "-").toLowerCase()}.pdf`);
+}
+async function getDocumentPdfBlobUrl(doc) {
+	const blob = (await createDocumentPdf(doc)).output("blob");
+	return URL.createObjectURL(blob);
+}
 var modules = [
 	{
 		label: "Dashboard",
@@ -1987,6 +3660,14 @@ var modules = [
 		icon: Users
 	},
 	{
+		label: "Suppliers",
+		icon: Truck
+	},
+	{
+		label: "Warehouse",
+		icon: Layers
+	},
+	{
 		label: "Reports",
 		icon: ChartColumn
 	}
@@ -1996,6 +3677,7 @@ var statusStyle = {
 	"Partially Paid": "status-neutral",
 	Accepted: "status-success",
 	Approved: "status-success",
+	Posted: "status-success",
 	"Pending Approval": "status-warn",
 	Overdue: "status-danger",
 	Active: "status-success",
@@ -2017,7 +3699,7 @@ function AccountingApp() {
 	const [editorOpen, setEditorOpen] = (0, import_react.useState)(false);
 	const [authModalOpen, setAuthModalOpen] = (0, import_react.useState)(false);
 	const [user, setUser] = (0, import_react.useState)(() => authApi.getStoredUser());
-	const [invoices, setInvoices] = (0, import_react.useState)(defaultInvoices);
+	const [invoices, setInvoices] = (0, import_react.useState)([]);
 	const [selectedInvoice, setSelectedInvoice] = (0, import_react.useState)(null);
 	const [initialEditorKind, setInitialEditorKind] = (0, import_react.useState)("Tax Invoice");
 	const [query, setQuery] = (0, import_react.useState)("");
@@ -2034,10 +3716,20 @@ function AccountingApp() {
 			authApi.logout();
 			setUser(null);
 		});
+		const sampleNos = /* @__PURE__ */ new Set([
+			"SI-DXB-2026-000123",
+			"SI-DXB-2026-000122",
+			"PT-100112291-R1",
+			"PT2026-PO2070",
+			"DN-DXB-2026-000088",
+			"SI-DXB-2026-000118"
+		]);
 		invoicesApi.getAll().then((data) => {
-			if (Array.isArray(data) && data.length > 0) setInvoices(data);
+			const cleaned = Array.isArray(data) ? data.filter((i) => !sampleNos.has(i.no)) : [];
+			setInvoices(cleaned);
 		}).catch((err) => {
-			console.warn("Could not connect to MongoDB Atlas for invoices, using default items:", err);
+			console.warn("Could not connect to MongoDB Atlas for invoices:", err);
+			setInvoices([]);
 		});
 	}, []);
 	const handleLogout = () => {
@@ -2095,6 +3787,33 @@ function AccountingApp() {
 			}
 			return [savedDoc, ...prev];
 		});
+	};
+	const [postingPoNo, setPostingPoNo] = (0, import_react.useState)(null);
+	const [poPostBanner, setPoPostBanner] = (0, import_react.useState)(null);
+	const handlePostPoFromList = async (po) => {
+		setPostingPoNo(po.no);
+		setPoPostBanner(null);
+		try {
+			const res = await purchasePostsApi.postPo({
+				poIdOrNo: po._id || po.no,
+				...user?.name ? { postedBy: user.name } : {}
+			});
+			setInvoices((prev) => prev.map((inv) => inv.no === po.no || inv._id === po._id ? {
+				...inv,
+				status: "Posted"
+			} : inv));
+			setPoPostBanner({
+				type: "success",
+				text: `Posted ${po.no} (${res.purchasePost.postNumber}) to Warehouse: ${res.productsUpdated} updated, ${res.productsCreated} created.`
+			});
+		} catch (err) {
+			setPoPostBanner({
+				type: "error",
+				text: err.message || "Failed to post Purchase Order"
+			});
+		} finally {
+			setPostingPoNo(null);
+		}
 	};
 	const handleApproveDocument = async (id) => {
 		try {
@@ -2218,7 +3937,7 @@ function AccountingApp() {
 							children: view === "UserManagement" ? "User Management & Access Control" : view
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "hidden text-[10px] text-muted-foreground sm:block",
-							children: view === "UserManagement" ? "Super Admin Governance · Prismiq Technologies LLC" : "Prismiq Technologies LLC · Dubai HQ · FY 2026"
+							children: view === "UserManagement" ? "Super Admin Governance · Prismiq Technologies LLC" : `Prismiq Technologies LLC · Dubai HQ · FY ${(/* @__PURE__ */ new Date()).getFullYear()}`
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							className: "searchbox ml-auto hidden md:flex",
@@ -2299,17 +4018,36 @@ function AccountingApp() {
 							setQuery,
 							filter,
 							setFilter,
-							categories: ["All Purchases", "Purchase Orders"],
+							categories: [
+								"All Purchases",
+								"Purchase Orders",
+								"Purchase Post"
+							],
 							activeCategory: purchaseCategory,
 							onSelectCategory: setPurchaseCategory,
 							onOpen: openDocument,
-							onNew: () => handleOpenCreateKind("Purchase Order")
+							onNew: () => handleOpenCreateKind("Purchase Order"),
+							onPostPo: handlePostPoFromList,
+							postingPoNo,
+							banner: poPostBanner,
+							onClearBanner: () => setPoPostBanner(null),
+							customContent: purchaseCategory === "Purchase Post" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-4",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PurchasePostWorkspace, {
+									embedded: true,
+									invoices,
+									postedBy: user.name,
+									onPosted: (poNo) => setInvoices((prev) => prev.map((inv) => inv.no === poNo ? {
+										...inv,
+										status: "Posted"
+									} : inv)),
+									onOpenPo: openDocument
+								})
+							}) : void 0
 						}),
-						view === "Customers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomerWorkspace, {
-							invoices,
-							query,
-							setQuery
-						}),
+						view === "Customers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomerWorkspace, {}),
+						view === "Suppliers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SupplierWorkspace, {}),
+						view === "Warehouse" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WarehouseWorkspace, {}),
 						view === "Banking" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BankingWorkspace, { invoices }),
 						view === "Journal" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(JournalWorkspace, { invoices }),
 						view === "Reports" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReportsWorkspace, { invoices }),
@@ -2440,7 +4178,7 @@ function Dashboard({ onView, onOpen, invoices, approved, onApprove }) {
 			{
 				label: "0–30",
 				value: "0.00",
-				pct: 100
+				pct: 0
 			},
 			{
 				label: "31–60",
@@ -2462,10 +4200,10 @@ function Dashboard({ onView, onOpen, invoices, approved, onApprove }) {
 		const bucket60 = openInvoices.filter((i) => i.status === "Partially Paid").reduce((s, i) => s + (i.amount || 0), 0);
 		const bucket30 = openInvoices.filter((i) => i.status === "Sent").reduce((s, i) => s + (i.amount || 0), 0);
 		const remainder = Math.max(total - (bucket90 + bucket60 + bucket30), 0);
-		const b0 = bucket30 || total * .45;
-		const b1 = bucket60 || total * .25;
-		const b2 = remainder || total * .18;
-		const b3 = bucket90 || total * .12;
+		const b0 = bucket30;
+		const b1 = bucket60;
+		const b2 = remainder;
+		const b3 = bucket90;
 		return [
 			{
 				label: "0–30",
@@ -2635,19 +4373,19 @@ function Dashboard({ onView, onOpen, invoices, approved, onApprove }) {
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "bg-primary",
-									style: { width: `${ageingBuckets[0].pct}%` }
+									style: { width: `${ageingBuckets[0]?.pct ?? 0}%` }
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "bg-info",
-									style: { width: `${ageingBuckets[1].pct}%` }
+									style: { width: `${ageingBuckets[1]?.pct ?? 0}%` }
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "bg-warning",
-									style: { width: `${ageingBuckets[2].pct}%` }
+									style: { width: `${ageingBuckets[2]?.pct ?? 0}%` }
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "bg-action",
-									style: { width: `${ageingBuckets[3].pct}%` }
+									style: { width: `${ageingBuckets[3]?.pct ?? 0}%` }
 								})
 							]
 						}),
@@ -2749,7 +4487,8 @@ function PanelHeader({ title, meta, action, onAction }) {
 		]
 	});
 }
-function DocumentTable({ rows, onOpen }) {
+function DocumentTable({ rows, onOpen, onPostPo, postingPoNo }) {
+	const showPostAction = Boolean(onPostPo) && rows.some((r) => r.kind === "Purchase Order");
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "overflow-x-auto",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
@@ -2766,6 +4505,10 @@ function DocumentTable({ rows, onOpen }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 					className: "text-right",
 					children: "Status"
+				}),
+				showPostAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+					className: "text-right",
+					children: "Warehouse"
 				})
 			] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
 				onClick: () => onOpen(row),
@@ -2796,6 +4539,23 @@ function DocumentTable({ rows, onOpen }) {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 						className: "text-right",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, { children: row.status })
+					}),
+					showPostAction && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+						className: "text-right",
+						onClick: (e) => e.stopPropagation(),
+						children: row.kind === "Purchase Order" && row.status !== "Posted" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+							size: "sm",
+							variant: "outline",
+							disabled: postingPoNo === row.no,
+							onClick: () => onPostPo?.(row),
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackageCheck, { className: "size-3.5" }), postingPoNo === row.no ? "Posting..." : "Post PO"]
+						}) : row.kind === "Purchase Order" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11px] font-medium text-emerald-600",
+							children: "Posted"
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11px] text-muted-foreground",
+							children: "—"
+						})
 					})
 				]
 			}, row.no)) })]
@@ -2805,25 +4565,35 @@ function DocumentTable({ rows, onOpen }) {
 		})]
 	});
 }
-function DocumentWorkspace({ title, subtitle, rows, query, setQuery, filter, setFilter, categories, activeCategory, onSelectCategory, onOpen, onNew }) {
+function DocumentWorkspace({ title, subtitle, rows, query, setQuery, filter, setFilter, categories, activeCategory, onSelectCategory, onOpen, onNew, onPostPo, postingPoNo, banner, onClearBanner, customContent }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4 animate-enter",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-wrap items-end justify-between gap-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				className: "text-2xl font-semibold",
-				children: title
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-1 text-xs text-muted-foreground",
-				children: subtitle
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-				onClick: onNew,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), "New document"]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "glass-panel overflow-hidden",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-end justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl font-semibold",
+					children: title
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1 text-xs text-muted-foreground",
+					children: subtitle
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					onClick: onNew,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), "New document"]
+				})]
+			}),
+			banner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `flex items-center justify-between rounded-md border px-3 py-2 text-xs ${banner.type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : "border-red-500/30 bg-red-500/10 text-red-700"}`,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: banner.text }), onClearBanner && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: onClearBanner,
+					className: "opacity-70 hover:opacity-100",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-3.5" })
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "glass-panel overflow-hidden",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center gap-2 border-b border-border bg-muted/20 px-3 py-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "text-[10px] font-semibold uppercase text-muted-foreground mr-1",
@@ -2837,161 +4607,62 @@ function DocumentWorkspace({ title, subtitle, rows, query, setQuery, filter, set
 							children: cat
 						}, cat))
 					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap gap-2 border-b border-border p-3",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "searchbox flex min-w-64 flex-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								value: query,
-								onChange: (e) => setQuery(e.target.value),
-								placeholder: "Search by number, customer, or type"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "segmented",
-							children: [
-								"All",
-								"Pending Approval",
-								"Overdue",
-								"Approved",
-								"Sent",
-								"Accepted",
-								"Partially Paid"
-							].map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								onClick: () => setFilter(item),
-								className: filter === item ? "active" : "",
-								children: item
-							}, item))
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-							variant: "outline",
-							size: "icon",
-							"aria-label": "More filters",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, { className: "size-4" })
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DocumentTable, {
-					rows,
-					onOpen
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						"Showing ",
-						rows.length,
-						" records in ",
-						activeCategory
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "font-mono",
-						children: "All amounts in AED · Live MongoDB Atlas"
-					})]
-				})
-			]
-		})]
-	});
-}
-function CustomerWorkspace({ invoices, query, setQuery }) {
-	const customerList = (0, import_react.useMemo)(() => {
-		return baseCustomers.map((c) => {
-			const computedBalance = invoices.filter((i) => i.customer?.toLowerCase() === c.name.toLowerCase() && i.kind === "Tax Invoice" && i.status !== "Paid").reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-			return {
-				...c,
-				balance: computedBalance > 0 ? computedBalance : c.balance
-			};
-		});
-	}, [invoices]);
-	const rows = customerList.filter((c) => `${c.name} ${c.code} ${c.contact}`.toLowerCase().includes(query.toLowerCase()));
-	const totalBalanceDue = customerList.reduce((sum, c) => sum + (c.balance || 0), 0);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4 animate-enter",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-end justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-2xl font-semibold",
-					children: "Customers"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-1 text-xs text-muted-foreground",
-					children: "Accounts, contacts, credit terms and live balances from MongoDB Atlas"
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), "New customer"] })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid gap-3 sm:grid-cols-3",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Metric, {
-						label: "Active customers",
-						value: `${rows.length}`,
-						note: "Live UAE accounts"
+				}), customContent ? customContent : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap gap-2 border-b border-border p-3",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "searchbox flex min-w-64 flex-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									value: query,
+									onChange: (e) => setQuery(e.target.value),
+									placeholder: "Search by number, customer, or type"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "segmented",
+								children: [
+									"All",
+									"Pending Approval",
+									"Overdue",
+									"Approved",
+									"Posted",
+									"Sent",
+									"Accepted",
+									"Partially Paid"
+								].map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									onClick: () => setFilter(item),
+									className: filter === item ? "active" : "",
+									children: item
+								}, item))
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "outline",
+								size: "icon",
+								"aria-label": "More filters",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ellipsis, { className: "size-4" })
+							})
+						]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Metric, {
-						label: "Total balance due",
-						value: `AED ${money(totalBalanceDue)}`,
-						note: "Calculated from open invoices"
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DocumentTable, {
+						rows,
+						onOpen,
+						onPostPo,
+						postingPoNo
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Metric, {
-						label: "Average collection",
-						value: "32 days",
-						note: "Dubai corporate benchmark"
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "glass-panel overflow-hidden",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "border-b border-border p-3",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "searchbox flex max-w-lg",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							value: query,
-							onChange: (e) => setQuery(e.target.value),
-							placeholder: "Search customers, codes or contacts"
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							"Showing ",
+							rows.length,
+							" records in ",
+							activeCategory
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono",
+							children: "All amounts in AED · Live MongoDB Atlas"
 						})]
 					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "overflow-x-auto",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-						className: "data-table",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Customer" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Customer ID" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "TRN" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Primary contact" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "text-right",
-								children: "Balance due"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "text-right",
-								children: "Status"
-							})
-						] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "font-semibold",
-								children: c.name
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "font-mono text-primary",
-								children: c.code
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "font-mono text-[11px]",
-								children: c.trn
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: c.contact }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "text-right font-mono font-semibold",
-								children: c.balance ? money(c.balance) : "—"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "text-right",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, { children: c.status })
-							})
-						] }, c.code)) })]
-					})
-				})]
+				] })]
 			})
 		]
 	});
@@ -2999,16 +4670,17 @@ function CustomerWorkspace({ invoices, query, setQuery }) {
 function BankingWorkspace({ invoices }) {
 	const entries = (0, import_react.useMemo)(() => {
 		const list = [];
+		const year = (/* @__PURE__ */ new Date()).getFullYear();
 		const salesInvs = invoices.filter((i) => i.kind === "Tax Invoice");
 		for (const inv of salesInvs) list.push([
-			`RC-DXB-2026-${inv.no.slice(-4)}`,
+			`RC-DXB-${year}-${inv.no.slice(-4)}`,
 			inv.customer,
 			`Customer Receipt · ${inv.status === "Partially Paid" ? "Cheque (50%)" : "Bank transfer"}`,
 			`AED ${money(inv.amount)}`
 		]);
 		const pos = invoices.filter((i) => i.kind === "Purchase Order");
 		for (const po of pos) list.push([
-			`PV-DXB-2026-${po.no.slice(-4)}`,
+			`PV-DXB-${year}-${po.no.slice(-4)}`,
 			po.customer,
 			"Supplier Payment · Direct Bank allocation",
 			`AED ${money(po.amount)}`
@@ -3029,38 +4701,23 @@ function JournalWorkspace({ invoices }) {
 	const totalVat = (0, import_react.useMemo)(() => {
 		return invoices.filter((i) => i.kind === "Tax Invoice").reduce((s, i) => s + (i.vat || 0), 0);
 	}, [invoices]);
-	const entries = [
-		[
-			"JV-DXB-2026-000101",
+	const entries = (0, import_react.useMemo)(() => {
+		const year = (/* @__PURE__ */ new Date()).getFullYear();
+		const list = [];
+		if (totalSales > 0) list.push([
+			`JV-DXB-${year}-000101`,
 			"Sales Revenue Accrual",
 			"Auto-posted from confirmed Tax Invoices",
 			`AED ${money(totalSales)}`
-		],
-		[
-			"JV-DXB-2026-000102",
+		]);
+		if (totalVat > 0) list.push([
+			`JV-DXB-${year}-000102`,
 			"Output VAT 5% Provision",
 			"UAE FTA Tax Liability Accrual",
 			`AED ${money(totalVat)}`
-		],
-		[
-			"JV-DXB-2026-000034",
-			"Depreciation — September",
-			"Posted by Fathima A.",
-			"AED 18,450.00"
-		],
-		[
-			"JV-DXB-2026-000033",
-			"Prepaid insurance adjustment",
-			"Approved by Mahmoud R.",
-			"AED 8,200.00"
-		],
-		[
-			"JV-DXB-2026-000032",
-			"Inter-branch allocation",
-			"Draft · Dubai HQ",
-			"AED 24,800.00"
-		]
-	];
+		]);
+		return list;
+	}, [totalSales, totalVat]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SimpleWorkspace, {
 		title: "Journal vouchers",
 		subtitle: "Balanced entries, revenue accruals, approvals and reversals",
@@ -3085,7 +4742,10 @@ function SimpleWorkspace({ title, subtitle, icon: Icon, items }) {
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelHeader, {
 				title: "Recent entries (Live Atlas Data)",
 				meta: `${items.length} records`
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			}), items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "p-10 text-center text-xs text-muted-foreground",
+				children: "No entries recorded yet. Transactions will appear here as invoices and payments are created."
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "divide-y divide-border",
 				children: items.map(([id, party, note, amount]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center gap-3 p-4",
@@ -3202,25 +4862,6 @@ function ReportsWorkspace({ invoices }) {
 		})]
 	});
 }
-function Metric({ label, value, note }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "glass-panel p-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "section-label",
-				children: label
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2 font-mono text-xl font-semibold",
-				children: value
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-1 text-[10px] text-muted-foreground",
-				children: note
-			})
-		]
-	});
-}
 function DateSelector({ value, onChange, placeholder = "Select date", presets }) {
 	const [open, setOpen] = (0, import_react.useState)(false);
 	const parsedDate = (0, import_react.useMemo)(() => {
@@ -3305,6 +4946,29 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 	const [scope, setScope] = (0, import_react.useState)(invoice?.scope ?? "");
 	const [extraNotes, setExtraNotes] = (0, import_react.useState)(invoice?.extraNotes ?? "");
 	const [downloading, setDownloading] = (0, import_react.useState)(false);
+	const [previewing, setPreviewing] = (0, import_react.useState)(false);
+	const [previewUrl, setPreviewUrl] = (0, import_react.useState)(null);
+	const [vendors, setVendors] = (0, import_react.useState)([]);
+	const [customersList, setCustomersList] = (0, import_react.useState)([]);
+	const [selectedPartyId, setSelectedPartyId] = (0, import_react.useState)("");
+	const [vendorError, setVendorError] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		suppliersApi.findAll().then(setVendors).catch(() => {});
+		customersApi.findAll().then(setCustomersList).catch(() => {});
+	}, []);
+	const clearPartySelection = () => {
+		setSelectedPartyId("");
+		setCustomer("");
+		setAddress("");
+		setTrn("");
+		setPaymentTerms("");
+		setVendorError(null);
+	};
+	(0, import_react.useEffect)(() => {
+		return () => {
+			if (previewUrl) URL.revokeObjectURL(previewUrl);
+		};
+	}, [previewUrl]);
 	const [lines, setLines] = (0, import_react.useState)(invoice?.lines && invoice.lines.length > 0 ? invoice.lines : [{
 		id: 1,
 		code: "",
@@ -3390,19 +5054,30 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 		maximumFractionDigits: 2
 	});
 	const generatedNo = (0, import_react.useMemo)(() => {
+		const year = (/* @__PURE__ */ new Date()).getFullYear();
 		const randomSuffix = Math.floor(1e5 + Math.random() * 9e5);
 		if (type === "Quotation") return `PT-${randomSuffix}-R1`;
-		if (type === "Purchase Order") return `PT2026-PO${randomSuffix.toString().slice(0, 4)}`;
-		if (type === "Delivery Note") return `DN-DXB-2026-${randomSuffix.toString().slice(0, 6)}`;
-		return `SI-DXB-2026-${randomSuffix.toString().slice(0, 6)}`;
+		if (type === "Purchase Order") return `PT${year}-PO${randomSuffix.toString().slice(0, 4)}`;
+		if (type === "Delivery Note") return `DN-DXB-${year}-${randomSuffix.toString().slice(0, 6)}`;
+		return `SI-DXB-${year}-${randomSuffix.toString().slice(0, 6)}`;
 	}, [type]);
 	const docNumber = invoice?.no ?? generatedNo;
 	const handleSaveToDb = async (submitStatus) => {
+		setVendorError(null);
+		const isPo = type === "Purchase Order";
+		const missing = [];
+		if (!customer.trim()) missing.push(isPo ? "Vendor Name" : "Customer Name");
+		if (!address.trim()) missing.push(isPo ? "Vendor Address" : "Customer Address");
+		if (type !== "Delivery Note" && !trn.trim()) missing.push(isPo ? "Vendor TRN" : "Customer TRN");
+		if (missing.length > 0) {
+			setVendorError(`${isPo ? "Vendor" : "Customer"} details are mandatory for ${type}: ${missing.join(", ")} required.`);
+			return;
+		}
 		setSaving(true);
 		try {
 			const payload = {
 				no: docNumber,
-				customer: customer.trim() || (type === "Purchase Order" ? "Vendor / Supplier" : "Valued Customer"),
+				customer: customer.trim() || "Valued Customer",
 				kind: type,
 				date: docDate.trim() || (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", {
 					day: "2-digit",
@@ -3420,8 +5095,10 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 				lpo: lpoNumber.trim(),
 				terms: paymentTerms.trim(),
 				notes: notes.trim(),
-				scope: type === "Quotation" ? scope.trim() : void 0,
-				extraNotes: type === "Quotation" ? extraNotes.trim() : void 0,
+				...type === "Quotation" ? {
+					scope: scope.trim(),
+					extraNotes: extraNotes.trim()
+				} : {},
 				preparedBy: user?.name || "Rizvan K",
 				lines
 			};
@@ -3437,7 +5114,6 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 	const handleDownload = async () => {
 		setDownloading(true);
 		try {
-			const { downloadDocumentPdf } = await import("./document-pdf-D0Nxm3c-.mjs");
 			await downloadDocumentPdf({
 				type,
 				number: docNumber,
@@ -3463,13 +5139,51 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 				} : {},
 				preparedBy: user?.name || "Rizvan K"
 			});
+		} catch (err) {
+			alert("Error generating PDF: " + (err.message || err));
 		} finally {
 			setDownloading(false);
 		}
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	const handlePreview = async () => {
+		setPreviewing(true);
+		try {
+			const url = await getDocumentPdfBlobUrl({
+				type,
+				number: docNumber,
+				logoUrl: prismiq_logo_png_asset_default.url,
+				customer: customer.trim() || (type === "Purchase Order" ? "Vendor / Supplier" : "Valued Customer"),
+				address: address.trim(),
+				trn: trn.trim(),
+				docDate: docDate.trim() || (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", {
+					day: "2-digit",
+					month: "short",
+					year: "numeric"
+				}),
+				dueDate: dueDate.trim() || "—",
+				lpo: lpoNumber.trim(),
+				terms: paymentTerms.trim(),
+				lines,
+				priced,
+				discount,
+				notes: notes.trim(),
+				...type === "Quotation" ? {
+					scope: scope.trim(),
+					extraNotes: extraNotes.trim()
+				} : {},
+				preparedBy: user?.name || "Rizvan K"
+			});
+			if (previewUrl) URL.revokeObjectURL(previewUrl);
+			setPreviewUrl(url);
+		} catch (err) {
+			alert("Error generating PDF preview: " + (err.message || err));
+		} finally {
+			setPreviewing(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "fixed inset-0 z-[70] bg-overlay/60 p-0 backdrop-blur-sm sm:p-4",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "mx-auto flex h-full max-w-6xl flex-col overflow-hidden bg-background shadow-modal sm:rounded-lg sm:border sm:border-border",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4",
@@ -3493,15 +5207,16 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 								variant: "outline",
-								className: "hidden sm:inline-flex",
-								onClick: handleDownload,
-								disabled: downloading,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Printer, { className: "size-4" }), "Preview"]
+								className: "hidden sm:inline-flex gap-1.5",
+								onClick: handlePreview,
+								disabled: previewing || downloading,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Printer, { className: "size-4" }), previewing ? "Preparing…" : "Preview"]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 								variant: "outline",
+								className: "gap-1.5",
 								onClick: handleDownload,
-								disabled: downloading,
+								disabled: downloading || previewing,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "size-4" }), downloading ? "Preparing…" : "PDF"]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
@@ -3541,7 +5256,11 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 								"Delivery Note"
 							].map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								className: type === t ? "active" : "",
-								onClick: () => setType(t),
+								onClick: () => {
+									setType(t);
+									setSelectedPartyId("");
+									setVendorError(null);
+								},
 								children: t
 							}, t))
 						})]
@@ -3581,25 +5300,97 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										className: "section-label",
-										children: type === "Purchase Order" ? "Vendor / Supplier" : type === "Delivery Note" ? "Deliver to / Consignee" : type === "Quotation" ? "Client / Quotation to" : "Bill to"
+										children: type === "Purchase Order" ? "Vendor / Supplier *" : type === "Delivery Note" ? "Deliver to / Consignee *" : type === "Quotation" ? "Client / Quotation to *" : "Bill to *"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-2 flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											className: "field flex-1",
+											value: selectedPartyId,
+											onChange: (e) => {
+												const id = e.target.value;
+												if (!id) {
+													clearPartySelection();
+													return;
+												}
+												setSelectedPartyId(id);
+												setVendorError(null);
+												if (type === "Purchase Order") {
+													const v = vendors.find((s) => (s._id || s.name) === id);
+													if (v) {
+														setCustomer(v.name || "");
+														setAddress([
+															v.address,
+															v.city,
+															v.country
+														].filter(Boolean).join(", "));
+														setTrn(v.trn || "");
+														if (v.paymentTerms) setPaymentTerms(v.paymentTerms);
+													}
+												} else {
+													const c = customersList.find((item) => (item._id || item.name) === id);
+													if (c) {
+														setCustomer(c.name || "");
+														setAddress([
+															c.address,
+															c.city,
+															c.country
+														].filter(Boolean).join(", "));
+														setTrn(c.trn || "");
+														if (c.paymentTerms) setPaymentTerms(c.paymentTerms);
+													}
+												}
+											},
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "",
+												children: type === "Purchase Order" ? `Choose existing vendor (${vendors.length} available)…` : `Choose existing customer (${customersList.length} available)…`
+											}), (type === "Purchase Order" ? vendors : customersList).map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+												value: p._id || p.name,
+												children: [p.name, p.trn ? ` · TRN ${p.trn}` : ""]
+											}, p._id || p.name))]
+										}), (selectedPartyId || customer || address || trn) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+											type: "button",
+											variant: "outline",
+											size: "sm",
+											onClick: clearPartySelection,
+											title: "Deselect & clear party details",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-3.5" }), "Deselect"]
+										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										className: "field mt-2 font-semibold",
 										value: customer,
-										placeholder: type === "Purchase Order" ? "Vendor / Supplier name (e.g. ABB Industries LLC)" : type === "Delivery Note" ? "Customer / Consignee name (e.g. Horizon Hospitality)" : type === "Quotation" ? "Client / Prospect name (e.g. Maison Eight Interiors)" : "Client / Customer name (e.g. Asteria Villas LLC)",
-										onChange: (e) => setCustomer(e.target.value)
+										required: true,
+										placeholder: type === "Purchase Order" ? "Vendor / Supplier name * (e.g. ABB Industries LLC)" : type === "Delivery Note" ? "Customer / Consignee name * (e.g. Horizon Hospitality)" : type === "Quotation" ? "Client / Prospect name * (e.g. Maison Eight Interiors)" : "Client / Customer name * (e.g. Asteria Villas LLC)",
+										onChange: (e) => {
+											setCustomer(e.target.value);
+											if (selectedPartyId) setSelectedPartyId("");
+											if (vendorError) setVendorError(null);
+										}
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										className: "field mt-2",
 										value: address,
-										placeholder: type === "Purchase Order" ? "Supplier address (e.g. Jebel Ali Free Zone, Dubai)" : type === "Delivery Note" ? "Delivery site / address (e.g. Downtown Dubai Boulevard)" : type === "Quotation" ? "Project site / client address (e.g. Al Quoz Industrial 3, Dubai)" : "Billing address (e.g. Villa 14, Palm Jumeirah, Dubai)",
-										onChange: (e) => setAddress(e.target.value)
+										required: true,
+										placeholder: type === "Purchase Order" ? "Supplier address * (e.g. Jebel Ali Free Zone, Dubai)" : type === "Delivery Note" ? "Delivery site / address * (e.g. Downtown Dubai Boulevard)" : type === "Quotation" ? "Project site / client address * (e.g. Al Quoz Industrial 3, Dubai)" : "Billing address * (e.g. Villa 14, Palm Jumeirah, Dubai)",
+										onChange: (e) => {
+											setAddress(e.target.value);
+											if (vendorError) setVendorError(null);
+										}
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										className: "field mt-2 font-mono",
 										value: trn,
-										placeholder: type === "Purchase Order" ? "Supplier TRN (e.g. 100192837400003)" : type === "Delivery Note" ? "Customer TRN (optional)" : "Tax Registration No. (e.g. 100512468900003)",
-										onChange: (e) => setTrn(e.target.value)
+										required: type !== "Delivery Note",
+										placeholder: type === "Purchase Order" ? "Supplier TRN * (e.g. 100192837400003)" : type === "Delivery Note" ? "Customer TRN (optional)" : "Tax Registration No. * (e.g. 100512468900003)",
+										onChange: (e) => {
+											setTrn(e.target.value);
+											if (vendorError) setVendorError(null);
+										}
+									}),
+									vendorError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-2 text-xs font-medium text-red-600",
+										children: vendorError
 									})
 								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "grid grid-cols-2 gap-3",
@@ -3979,7 +5770,69 @@ function InvoiceEditor({ invoice, initialKind = "Tax Invoice", user, onClose, on
 					})]
 				})
 			})]
-		})
+		}), previewUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-2 sm:p-4 backdrop-blur-xs",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative flex h-full max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-border bg-background shadow-2xl",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex h-12 shrink-0 items-center justify-between border-b border-border bg-card px-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, { className: "size-4 text-primary" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-semibold",
+								children: docNumber
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[11px] text-muted-foreground",
+								children: "· PDF Preview"
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+								variant: "ghost",
+								size: "sm",
+								className: "h-8 gap-1.5 text-xs",
+								onClick: () => window.open(previewUrl, "_blank"),
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden sm:inline",
+									children: "Open in tab"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+								variant: "outline",
+								size: "sm",
+								className: "h-8 gap-1.5 text-xs",
+								onClick: handleDownload,
+								disabled: downloading,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden sm:inline",
+									children: "Download"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "ghost",
+								size: "icon",
+								className: "size-8",
+								onClick: () => setPreviewUrl(null),
+								"aria-label": "Close preview",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-4" })
+							})
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex-1 bg-muted/30 p-1 sm:p-2",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
+						src: previewUrl,
+						className: "size-full rounded border border-border bg-white",
+						title: "PDF Document Preview"
+					})
+				})]
+			})
+		})]
 	});
 }
 //#endregion

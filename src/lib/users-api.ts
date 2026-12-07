@@ -1,4 +1,5 @@
 import { authApi } from './auth-api';
+import { API_BASE } from './api-config';
 
 export interface SystemUser {
   _id: string;
@@ -33,8 +34,6 @@ export interface UpdateSystemUserPayload {
   isActive?: boolean;
   newPassword?: string;
 }
-
-const API_BASE = (import.meta.env.VITE_API_URL as string) || 'https://prismq-crm-backend.onrender.com/api';
 
 function getAuthHeaders() {
   const token = authApi.getToken();

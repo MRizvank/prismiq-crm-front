@@ -4,9 +4,9 @@ import {
   ArrowDownLeft, ArrowUpRight, BarChart3, Bell, BookOpen, Building2,
   Calendar as CalendarIcon, Check, ChevronDown, ChevronRight, CircleDollarSign, ClipboardCheck,
   FileCheck2, FileMinus2, FileText, LayoutDashboard, Menu, Package,
-  Plus, Receipt, Search, Settings, ShoppingCart, Truck, Users, Wallet,
+  Plus, Receipt, Search, Settings, ShoppingCart, Truck, Users, Wallet, BarChart3 as WarehouseIcon,
   X, Clock3, Download, Printer, Save, Send, Landmark, MoreHorizontal, LogIn, LogOut, ShieldCheck,
-  ExternalLink,
+  ExternalLink, Layers, PackageCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar as UiCalendar } from "@/components/ui/calendar";
@@ -16,8 +16,16 @@ import logoAsset from "@/assets/prismiq-logo.png.asset.json";
 import { AuthModal } from "@/components/AuthModal";
 import { LoginPage } from "@/components/LoginPage";
 import { UserManagementWorkspace } from "@/components/UserManagementWorkspace";
+import { SupplierWorkspace } from "@/components/SupplierWorkspace";
+import { CustomerWorkspace } from "@/components/CustomerWorkspace";
+import { WarehouseWorkspace } from "@/components/WarehouseWorkspace";
+import { PurchasePostWorkspace } from "@/components/PurchasePostWorkspace";
 import { authApi, type UserProfile } from "@/lib/auth-api";
 import { invoicesApi, type InvoiceItem, type InvoiceLine } from "@/lib/invoices-api";
+import { purchasePostsApi } from "@/lib/purchase-posts-api";
+import { suppliersApi, type Supplier } from "@/lib/suppliers-api";
+import { customersApi, type Customer } from "@/lib/customers-api";
+import { productsApi, type Product } from "@/lib/products-api";
 import { downloadDocumentPdf, getDocumentPdfBlobUrl } from "@/lib/document-pdf";
 
 export const Route = createFileRoute("/")({
@@ -34,7 +42,7 @@ export const Route = createFileRoute("/")({
   component: AccountingApp,
 });
 
-type View = "Dashboard" | "Sales" | "Purchases" | "Banking" | "Journal" | "Customers" | "Reports" | "UserManagement";
+type View = "Dashboard" | "Sales" | "Purchases" | "Banking" | "Journal" | "Customers" | "Suppliers" | "Warehouse" | "Reports" | "UserManagement";
 type Invoice = InvoiceItem;
 
 const defaultInvoices: InvoiceItem[] = [];
@@ -46,12 +54,14 @@ const modules = [
   { label: "Banking", icon: Landmark },
   { label: "Journal", icon: BookOpen },
   { label: "Customers", icon: Users },
+  { label: "Suppliers", icon: Truck },
+  { label: "Warehouse", icon: Layers },
   { label: "Reports", icon: BarChart3 },
 ] as const;
 
 const statusStyle: Record<string, string> = {
   Sent: "status-blue", "Partially Paid": "status-neutral", Accepted: "status-success",
-  Approved: "status-success", "Pending Approval": "status-warn", Overdue: "status-danger", Active: "status-success", "On hold": "status-warn",
+  Approved: "status-success", Posted: "status-success", "Pending Approval": "status-warn", Overdue: "status-danger", Active: "status-success", "On hold": "status-warn",
 };
 
 function money(value: number) {
@@ -188,6 +198,31 @@ function AccountingApp() {
     });
   };
 
+  const [postingPoNo, setPostingPoNo] = useState<string | null>(null);
+  const [poPostBanner, setPoPostBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const handlePostPoFromList = async (po: InvoiceItem) => {
+    setPostingPoNo(po.no);
+    setPoPostBanner(null);
+    try {
+      const res = await purchasePostsApi.postPo({
+        poIdOrNo: po._id || po.no,
+        ...(user?.name ? { postedBy: user.name } : {}),
+      });
+      setInvoices((prev) =>
+        prev.map((inv) => (inv.no === po.no || inv._id === po._id ? { ...inv, status: "Posted" } : inv)),
+      );
+      setPoPostBanner({
+        type: "success",
+        text: `Posted ${po.no} (${res.purchasePost.postNumber}) to Warehouse: ${res.productsUpdated} updated, ${res.productsCreated} created.`,
+      });
+    } catch (err: any) {
+      setPoPostBanner({ type: "error", text: err.message || "Failed to post Purchase Order" });
+    } finally {
+      setPostingPoNo(null);
+    }
+  };
+
   const handleApproveDocument = async (id: string) => {
     try {
       await invoicesApi.approve(id);
@@ -271,7 +306,7 @@ function AccountingApp() {
           <div>
             <h1 className="text-sm font-semibold">{view === "UserManagement" ? "User Management & Access Control" : view}</h1>
             <p className="hidden text-[10px] text-muted-foreground sm:block">
-              {view === "UserManagement" ? "Super Admin Governance · Prismiq Technologies LLC" : "Prismiq Technologies LLC · Dubai HQ · FY 2026"}
+              {view === "UserManagement" ? "Super Admin Governance · Prismiq Technologies LLC" : `Prismiq Technologies LLC · Dubai HQ · FY ${new Date().getFullYear()}`}
             </p>
           </div>
           <label className="searchbox ml-auto hidden md:flex"><Search className="size-4" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search invoices, customers, refs…" /><kbd>⌘K</kbd></label>
@@ -329,15 +364,38 @@ function AccountingApp() {
               setQuery={setQuery}
               filter={filter}
               setFilter={setFilter}
-              categories={["All Purchases", "Purchase Orders"]}
+              categories={["All Purchases", "Purchase Orders", "Purchase Post"]}
               activeCategory={purchaseCategory}
               onSelectCategory={setPurchaseCategory}
               onOpen={openDocument}
               onNew={() => handleOpenCreateKind("Purchase Order")}
+              onPostPo={handlePostPoFromList}
+              postingPoNo={postingPoNo}
+              banner={poPostBanner}
+              onClearBanner={() => setPoPostBanner(null)}
+              customContent={
+                purchaseCategory === "Purchase Post" ? (
+                  <div className="p-4">
+                    <PurchasePostWorkspace
+                      embedded
+                      invoices={invoices}
+                      postedBy={user.name}
+                      onPosted={(poNo) =>
+                        setInvoices((prev) =>
+                          prev.map((inv) => (inv.no === poNo ? { ...inv, status: "Posted" } : inv)),
+                        )
+                      }
+                      onOpenPo={openDocument}
+                    />
+                  </div>
+                ) : undefined
+              }
             />
           )}
 
-          {view === "Customers" && <CustomerWorkspace invoices={invoices} query={query} setQuery={setQuery} />}
+          {view === "Customers" && <CustomerWorkspace />}
+          {view === "Suppliers" && <SupplierWorkspace />}
+          {view === "Warehouse" && <WarehouseWorkspace />}
           {view === "Banking" && <BankingWorkspace invoices={invoices} />}
           {view === "Journal" && <JournalWorkspace invoices={invoices} />}
           {view === "Reports" && <ReportsWorkspace invoices={invoices} />}
@@ -558,10 +616,10 @@ function Dashboard({
             <Button variant="ghost" size="sm" onClick={() => onView("Reports")}>Open report<ChevronRight className="size-3" /></Button>
           </div>
           <div className="mt-5 flex h-3 overflow-hidden rounded-sm">
-            <div className="bg-primary" style={{ width: `${ageingBuckets[0].pct}%` }} />
-            <div className="bg-info" style={{ width: `${ageingBuckets[1].pct}%` }} />
-            <div className="bg-warning" style={{ width: `${ageingBuckets[2].pct}%` }} />
-            <div className="bg-action" style={{ width: `${ageingBuckets[3].pct}%` }} />
+            <div className="bg-primary" style={{ width: `${ageingBuckets[0]?.pct ?? 0}%` }} />
+            <div className="bg-info" style={{ width: `${ageingBuckets[1]?.pct ?? 0}%` }} />
+            <div className="bg-warning" style={{ width: `${ageingBuckets[2]?.pct ?? 0}%` }} />
+            <div className="bg-action" style={{ width: `${ageingBuckets[3]?.pct ?? 0}%` }} />
           </div>
           <div className="mt-3 grid grid-cols-4 gap-2">
             {ageingBuckets.map((bucket) => (
@@ -614,7 +672,18 @@ function PanelHeader({ title, meta, action, onAction }: { title: string; meta?: 
   );
 }
 
-function DocumentTable({ rows, onOpen }: { rows: InvoiceItem[]; onOpen: (i: InvoiceItem) => void }) {
+function DocumentTable({
+  rows,
+  onOpen,
+  onPostPo,
+  postingPoNo,
+}: {
+  rows: InvoiceItem[];
+  onOpen: (i: InvoiceItem) => void;
+  onPostPo?: ((i: InvoiceItem) => void) | undefined;
+  postingPoNo?: string | null | undefined;
+}) {
+  const showPostAction = Boolean(onPostPo) && rows.some((r) => r.kind === "Purchase Order");
   return (
     <div className="overflow-x-auto">
       <table className="data-table">
@@ -626,6 +695,7 @@ function DocumentTable({ rows, onOpen }: { rows: InvoiceItem[]; onOpen: (i: Invo
             <th>Due date</th>
             <th className="text-right">Amount</th>
             <th className="text-right">Status</th>
+            {showPostAction && <th className="text-right">Warehouse</th>}
           </tr>
         </thead>
         <tbody>
@@ -640,6 +710,25 @@ function DocumentTable({ rows, onOpen }: { rows: InvoiceItem[]; onOpen: (i: Invo
               <td className="font-mono text-[11px] text-muted-foreground">{row.due}</td>
               <td className="tnum text-right font-mono font-semibold">{money(row.amount)}</td>
               <td className="text-right"><Status>{row.status}</Status></td>
+              {showPostAction && (
+                <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                  {row.kind === "Purchase Order" && row.status !== "Posted" ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={postingPoNo === row.no}
+                      onClick={() => onPostPo?.(row)}
+                    >
+                      <PackageCheck className="size-3.5" />
+                      {postingPoNo === row.no ? "Posting..." : "Post PO"}
+                    </Button>
+                  ) : row.kind === "Purchase Order" ? (
+                    <span className="text-[11px] font-medium text-emerald-600">Posted</span>
+                  ) : (
+                    <span className="text-[11px] text-muted-foreground">—</span>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -662,6 +751,11 @@ function DocumentWorkspace({
   onSelectCategory,
   onOpen,
   onNew,
+  onPostPo,
+  postingPoNo,
+  banner,
+  onClearBanner,
+  customContent,
 }: {
   title: string;
   subtitle: string;
@@ -675,6 +769,11 @@ function DocumentWorkspace({
   onSelectCategory: (c: string) => void;
   onOpen: (i: InvoiceItem) => void;
   onNew: () => void;
+  onPostPo?: (i: InvoiceItem) => void;
+  postingPoNo?: string | null;
+  banner?: { type: "success" | "error"; text: string } | null;
+  onClearBanner?: () => void;
+  customContent?: React.ReactNode;
 }) {
   return (
     <div className="space-y-4 animate-enter">
@@ -685,6 +784,23 @@ function DocumentWorkspace({
         </div>
         <Button onClick={onNew}><Plus className="size-4" />New document</Button>
       </div>
+
+      {banner && (
+        <div
+          className={`flex items-center justify-between rounded-md border px-3 py-2 text-xs ${
+            banner.type === "success"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+              : "border-red-500/30 bg-red-500/10 text-red-700"
+          }`}
+        >
+          <span>{banner.text}</span>
+          {onClearBanner && (
+            <button type="button" onClick={onClearBanner} className="opacity-70 hover:opacity-100">
+              <X className="size-3.5" />
+            </button>
+          )}
+        </div>
+      )}
 
       <section className="glass-panel overflow-hidden">
         {/* Category Tabs: Tax Invoices, Quotations, Delivery Notes, Purchase Orders */}
@@ -704,130 +820,50 @@ function DocumentWorkspace({
           </div>
         </div>
 
-        {/* Search & Status Filters */}
-        <div className="flex flex-wrap gap-2 border-b border-border p-3">
-          <label className="searchbox flex min-w-64 flex-1">
-            <Search className="size-4" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by number, customer, or type" />
-          </label>
-          <div className="segmented">
-            {["All", "Pending Approval", "Overdue", "Approved", "Sent", "Accepted", "Partially Paid"].map((item) => (
-              <button key={item} onClick={() => setFilter(item)} className={filter === item ? "active" : ""}>
-                {item}
-              </button>
-            ))}
-          </div>
-          <Button variant="outline" size="icon" aria-label="More filters"><MoreHorizontal className="size-4" /></Button>
-        </div>
-
-        <DocumentTable rows={rows} onOpen={onOpen} />
-        <div className="flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground">
-          <span>Showing {rows.length} records in {activeCategory}</span>
-          <span className="font-mono">All amounts in AED · Live MongoDB Atlas</span>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function CustomerWorkspace({ invoices, query, setQuery }: { invoices: InvoiceItem[]; query: string; setQuery: (v: string) => void }) {
-  // Dynamically derive customers from real saved invoices in Atlas
-  const customerList = useMemo(() => {
-    const map = new Map<string, { code: string; name: string; trn: string; contact: string; balance: number; status: string }>();
-    for (const inv of invoices) {
-      if (!inv.customer) continue;
-      const key = inv.customer.trim().toLowerCase();
-      if (!map.has(key)) {
-        map.set(key, {
-          name: inv.customer.trim(),
-          code: `PTC-${(map.size + 1001).toString()}`,
-          trn: inv.trn || "—",
-          contact: inv.preparedBy || "Representative",
-          balance: 0,
-          status: "Active",
-        });
-      }
-      if (inv.kind === "Tax Invoice" && inv.status !== "Paid") {
-        map.get(key)!.balance += Number(inv.amount) || 0;
-      }
-    }
-    return Array.from(map.values());
-  }, [invoices]);
-
-  const rows = customerList.filter(c => `${c.name} ${c.code} ${c.contact}`.toLowerCase().includes(query.toLowerCase()));
-  const totalBalanceDue = customerList.reduce((sum, c) => sum + (c.balance || 0), 0);
-
-  return (
-    <div className="space-y-4 animate-enter">
-      <div className="flex items-end justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold">Customers</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Accounts, contacts, credit terms and live balances from MongoDB Atlas</p>
-        </div>
-        <Button><Plus className="size-4" />New customer</Button>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Metric label="Active customers" value={`${rows.length}`} note="Live UAE accounts" />
-        <Metric label="Total balance due" value={`AED ${money(totalBalanceDue)}`} note="Calculated from open invoices" />
-        <Metric label="Average collection" value="—" note="Dubai corporate benchmark" />
-      </div>
-      <section className="glass-panel overflow-hidden">
-        <div className="border-b border-border p-3">
-          <label className="searchbox flex max-w-lg">
-            <Search className="size-4" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search customers, codes or contacts" />
-          </label>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Customer ID</th>
-                <th>TRN</th>
-                <th>Primary contact</th>
-                <th className="text-right">Balance due</th>
-                <th className="text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(c => (
-                <tr key={c.code}>
-                  <td className="font-semibold">{c.name}</td>
-                  <td className="font-mono text-primary">{c.code}</td>
-                  <td className="font-mono text-[11px]">{c.trn}</td>
-                  <td>{c.contact}</td>
-                  <td className="text-right font-mono font-semibold">{c.balance ? money(c.balance) : "—"}</td>
-                  <td className="text-right"><Status>{c.status}</Status></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {rows.length === 0 && (
-            <div className="p-10 text-center text-xs text-muted-foreground">
-              No customers found. Customers will automatically appear here as new invoices and quotations are issued.
+        {customContent ? (
+          customContent
+        ) : (
+          <>
+            {/* Search & Status Filters */}
+            <div className="flex flex-wrap gap-2 border-b border-border p-3">
+              <label className="searchbox flex min-w-64 flex-1">
+                <Search className="size-4" />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by number, customer, or type" />
+              </label>
+              <div className="segmented">
+                {["All", "Pending Approval", "Overdue", "Approved", "Posted", "Sent", "Accepted", "Partially Paid"].map((item) => (
+                  <button key={item} onClick={() => setFilter(item)} className={filter === item ? "active" : ""}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <Button variant="outline" size="icon" aria-label="More filters"><MoreHorizontal className="size-4" /></Button>
             </div>
-          )}
-        </div>
-        <div className="flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground">
-          <span>{rows.length} accounts found</span>
-          <span className="font-mono">Live synchronization with MongoDB Atlas</span>
-        </div>
+
+            <DocumentTable rows={rows} onOpen={onOpen} onPostPo={onPostPo} postingPoNo={postingPoNo} />
+            <div className="flex items-center justify-between border-t border-border px-4 py-3 text-[10px] text-muted-foreground">
+              <span>Showing {rows.length} records in {activeCategory}</span>
+              <span className="font-mono">All amounts in AED · Live MongoDB Atlas</span>
+            </div>
+          </>
+        )}
       </section>
     </div>
   );
 }
+
 
 function BankingWorkspace({ invoices }: { invoices: InvoiceItem[] }) {
   // Real banking receipts & payments derived from actual Tax Invoices and Purchase Orders
   const entries = useMemo(() => {
     const list: string[][] = [];
 
+    const year = new Date().getFullYear();
     // Tax invoices generate customer receipts
     const salesInvs = invoices.filter((i) => i.kind === "Tax Invoice");
     for (const inv of salesInvs) {
       list.push([
-        `RC-DXB-2026-${inv.no.slice(-4)}`,
+        `RC-DXB-${year}-${inv.no.slice(-4)}`,
         inv.customer,
         `Customer Receipt · ${inv.status === "Partially Paid" ? "Cheque (50%)" : "Bank transfer"}`,
         `AED ${money(inv.amount)}`,
@@ -838,7 +874,7 @@ function BankingWorkspace({ invoices }: { invoices: InvoiceItem[] }) {
     const pos = invoices.filter((i) => i.kind === "Purchase Order");
     for (const po of pos) {
       list.push([
-        `PV-DXB-2026-${po.no.slice(-4)}`,
+        `PV-DXB-${year}-${po.no.slice(-4)}`,
         po.customer,
         "Supplier Payment · Direct Bank allocation",
         `AED ${money(po.amount)}`,
@@ -869,12 +905,13 @@ function JournalWorkspace({ invoices }: { invoices: InvoiceItem[] }) {
   }, [invoices]);
 
   const entries: string[][] = useMemo(() => {
+    const year = new Date().getFullYear();
     const list: string[][] = [];
     if (totalSales > 0) {
-      list.push(["JV-DXB-2026-000101", "Sales Revenue Accrual", "Auto-posted from confirmed Tax Invoices", `AED ${money(totalSales)}`]);
+      list.push([`JV-DXB-${year}-000101`, "Sales Revenue Accrual", "Auto-posted from confirmed Tax Invoices", `AED ${money(totalSales)}`]);
     }
     if (totalVat > 0) {
-      list.push(["JV-DXB-2026-000102", "Output VAT 5% Provision", "UAE FTA Tax Liability Accrual", `AED ${money(totalVat)}`]);
+      list.push([`JV-DXB-${year}-000102`, "Output VAT 5% Provision", "UAE FTA Tax Liability Accrual", `AED ${money(totalVat)}`]);
     }
     return list;
   }, [totalSales, totalVat]);
@@ -1112,6 +1149,24 @@ function InvoiceEditor({
   const [downloading, setDownloading] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [vendors, setVendors] = useState<Supplier[]>([]);
+  const [customersList, setCustomersList] = useState<Customer[]>([]);
+  const [selectedPartyId, setSelectedPartyId] = useState("");
+  const [vendorError, setVendorError] = useState<string | null>(null);
+
+  useEffect(() => {
+    suppliersApi.findAll().then(setVendors).catch(() => {});
+    customersApi.findAll().then(setCustomersList).catch(() => {});
+  }, []);
+
+  const clearPartySelection = () => {
+    setSelectedPartyId("");
+    setCustomer("");
+    setAddress("");
+    setTrn("");
+    setPaymentTerms("");
+    setVendorError(null);
+  };
 
   useEffect(() => {
     return () => {
@@ -1186,21 +1241,34 @@ function InvoiceEditor({
   const num = (v: number) => (v || 0).toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const generatedNo = useMemo(() => {
+    const year = new Date().getFullYear();
     const randomSuffix = Math.floor(100000 + Math.random() * 900000);
     if (type === "Quotation") return `PT-${randomSuffix}-R1`;
-    if (type === "Purchase Order") return `PT2026-PO${randomSuffix.toString().slice(0, 4)}`;
-    if (type === "Delivery Note") return `DN-DXB-2026-${randomSuffix.toString().slice(0, 6)}`;
-    return `SI-DXB-2026-${randomSuffix.toString().slice(0, 6)}`;
+    if (type === "Purchase Order") return `PT${year}-PO${randomSuffix.toString().slice(0, 4)}`;
+    if (type === "Delivery Note") return `DN-DXB-${year}-${randomSuffix.toString().slice(0, 6)}`;
+    return `SI-DXB-${year}-${randomSuffix.toString().slice(0, 6)}`;
   }, [type]);
 
   const docNumber = invoice?.no ?? generatedNo;
 
   const handleSaveToDb = async (submitStatus?: string) => {
+    setVendorError(null);
+    const isPo = type === "Purchase Order";
+    const missing: string[] = [];
+    if (!customer.trim()) missing.push(isPo ? "Vendor Name" : "Customer Name");
+    if (!address.trim()) missing.push(isPo ? "Vendor Address" : "Customer Address");
+    if (type !== "Delivery Note" && !trn.trim()) missing.push(isPo ? "Vendor TRN" : "Customer TRN");
+    if (missing.length > 0) {
+      setVendorError(
+        `${isPo ? "Vendor" : "Customer"} details are mandatory for ${type}: ${missing.join(", ")} required.`,
+      );
+      return;
+    }
     setSaving(true);
     try {
       const payload: Partial<InvoiceItem> = {
         no: docNumber,
-        customer: customer.trim() || (type === "Purchase Order" ? "Vendor / Supplier" : "Valued Customer"),
+        customer: customer.trim() || "Valued Customer",
         kind: type,
         date: docDate.trim() || new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
         due: dueDate.trim() || "—",
@@ -1214,8 +1282,7 @@ function InvoiceEditor({
         lpo: lpoNumber.trim(),
         terms: paymentTerms.trim(),
         notes: notes.trim(),
-        scope: type === "Quotation" ? scope.trim() : undefined,
-        extraNotes: type === "Quotation" ? extraNotes.trim() : undefined,
+        ...(type === "Quotation" ? { scope: scope.trim(), extraNotes: extraNotes.trim() } : {}),
         preparedBy: user?.name || "Rizvan K",
         lines,
       };
@@ -1355,7 +1422,15 @@ function InvoiceEditor({
               </div>
               <div className="segmented">
                 {["Tax Invoice", "Quotation", "Purchase Order", "Delivery Note"].map((t) => (
-                  <button key={t} className={type === t ? "active" : ""} onClick={() => setType(t)}>
+                  <button
+                    key={t}
+                    className={type === t ? "active" : ""}
+                    onClick={() => {
+                      setType(t);
+                      setSelectedPartyId("");
+                      setVendorError(null);
+                    }}
+                  >
                     {t}
                   </button>
                 ))}
@@ -1379,53 +1454,124 @@ function InvoiceEditor({
                 <div>
                   <p className="section-label">
                     {type === "Purchase Order"
-                      ? "Vendor / Supplier"
+                      ? "Vendor / Supplier *"
                       : type === "Delivery Note"
-                      ? "Deliver to / Consignee"
+                      ? "Deliver to / Consignee *"
                       : type === "Quotation"
-                      ? "Client / Quotation to"
-                      : "Bill to"}
+                      ? "Client / Quotation to *"
+                      : "Bill to *"}
                   </p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <select
+                      className="field flex-1"
+                      value={selectedPartyId}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        if (!id) {
+                          clearPartySelection();
+                          return;
+                        }
+                        setSelectedPartyId(id);
+                        setVendorError(null);
+                        if (type === "Purchase Order") {
+                          const v = vendors.find((s) => (s._id || s.name) === id);
+                          if (v) {
+                            setCustomer(v.name || "");
+                            setAddress([v.address, v.city, v.country].filter(Boolean).join(", "));
+                            setTrn(v.trn || "");
+                            if (v.paymentTerms) setPaymentTerms(v.paymentTerms);
+                          }
+                        } else {
+                          const c = customersList.find((item) => (item._id || item.name) === id);
+                          if (c) {
+                            setCustomer(c.name || "");
+                            setAddress([c.address, c.city, c.country].filter(Boolean).join(", "));
+                            setTrn(c.trn || "");
+                            if (c.paymentTerms) setPaymentTerms(c.paymentTerms);
+                          }
+                        }
+                      }}
+                    >
+                      <option value="">
+                        {type === "Purchase Order"
+                          ? `Choose existing vendor (${vendors.length} available)…`
+                          : `Choose existing customer (${customersList.length} available)…`}
+                      </option>
+                      {(type === "Purchase Order" ? vendors : customersList).map((p) => (
+                        <option key={p._id || p.name} value={p._id || p.name}>
+                          {p.name}{p.trn ? ` · TRN ${p.trn}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                    {(selectedPartyId || customer || address || trn) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={clearPartySelection}
+                        title="Deselect & clear party details"
+                      >
+                        <X className="size-3.5" />
+                        Deselect
+                      </Button>
+                    )}
+                  </div>
                   <input
                     className="field mt-2 font-semibold"
                     value={customer}
+                    required
                     placeholder={
                       type === "Purchase Order"
-                        ? "Vendor / Supplier name (e.g. ABB Industries LLC)"
+                        ? "Vendor / Supplier name * (e.g. ABB Industries LLC)"
                         : type === "Delivery Note"
-                        ? "Customer / Consignee name (e.g. Horizon Hospitality)"
+                        ? "Customer / Consignee name * (e.g. Horizon Hospitality)"
                         : type === "Quotation"
-                        ? "Client / Prospect name (e.g. Maison Eight Interiors)"
-                        : "Client / Customer name (e.g. Asteria Villas LLC)"
+                        ? "Client / Prospect name * (e.g. Maison Eight Interiors)"
+                        : "Client / Customer name * (e.g. Asteria Villas LLC)"
                     }
-                    onChange={(e) => setCustomer(e.target.value)}
+                    onChange={(e) => {
+                      setCustomer(e.target.value);
+                      if (selectedPartyId) setSelectedPartyId("");
+                      if (vendorError) setVendorError(null);
+                    }}
                   />
                   <input
                     className="field mt-2"
                     value={address}
+                    required
                     placeholder={
                       type === "Purchase Order"
-                        ? "Supplier address (e.g. Jebel Ali Free Zone, Dubai)"
+                        ? "Supplier address * (e.g. Jebel Ali Free Zone, Dubai)"
                         : type === "Delivery Note"
-                        ? "Delivery site / address (e.g. Downtown Dubai Boulevard)"
+                        ? "Delivery site / address * (e.g. Downtown Dubai Boulevard)"
                         : type === "Quotation"
-                        ? "Project site / client address (e.g. Al Quoz Industrial 3, Dubai)"
-                        : "Billing address (e.g. Villa 14, Palm Jumeirah, Dubai)"
+                        ? "Project site / client address * (e.g. Al Quoz Industrial 3, Dubai)"
+                        : "Billing address * (e.g. Villa 14, Palm Jumeirah, Dubai)"
                     }
-                    onChange={(e) => setAddress(e.target.value)}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      if (vendorError) setVendorError(null);
+                    }}
                   />
                   <input
                     className="field mt-2 font-mono"
                     value={trn}
+                    required={type !== "Delivery Note"}
                     placeholder={
                       type === "Purchase Order"
-                        ? "Supplier TRN (e.g. 100192837400003)"
+                        ? "Supplier TRN * (e.g. 100192837400003)"
                         : type === "Delivery Note"
                         ? "Customer TRN (optional)"
-                        : "Tax Registration No. (e.g. 100512468900003)"
+                        : "Tax Registration No. * (e.g. 100512468900003)"
                     }
-                    onChange={(e) => setTrn(e.target.value)}
+                    onChange={(e) => {
+                      setTrn(e.target.value);
+                      if (vendorError) setVendorError(null);
+                    }}
                   />
+                  {vendorError && (
+                    <p className="mt-2 text-xs font-medium text-red-600">{vendorError}</p>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <label>

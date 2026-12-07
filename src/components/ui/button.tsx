@@ -12,6 +12,7 @@ export const buttonVariants = cva(
         accent: "bg-action text-action-foreground hover:bg-action-hover",
         outline: "border border-border bg-card/70 text-foreground hover:bg-muted",
         ghost: "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        destructive: "bg-red-600 text-white hover:bg-red-700",
       },
       size: {
         default: "h-9 px-3",

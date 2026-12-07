@@ -1,18 +1,4 @@
-import { r as __exportAll } from "../_runtime.mjs";
 //#region node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.mjs
-var jspdf_plugin_autotable_exports = /* @__PURE__ */ __exportAll({
-	Cell: () => Cell,
-	CellHookData: () => CellHookData,
-	Column: () => Column,
-	HookData: () => HookData,
-	Row: () => Row,
-	Table: () => Table,
-	__createTable: () => __createTable,
-	__drawTable: () => __drawTable,
-	applyPlugin: () => applyPlugin,
-	autoTable: () => autoTable,
-	default: () => autoTable
-});
 /**
 * Improved text function with halign and valign support
 * Inspiration from: http://stackoverflow.com/questions/28327510/align-text-right-using-jspdf/28433113#28433113
@@ -1671,12 +1657,6 @@ var _a;
 function autoTable(d, options) {
 	drawTable(d, createTable(d, parseInput(d, options)));
 }
-function __createTable(d, options) {
-	return createTable(d, parseInput(d, options));
-}
-function __drawTable(d, table) {
-	drawTable(d, table);
-}
 try {
 	if (typeof window !== "undefined" && window) {
 		var anyWindow = window;
@@ -1687,4 +1667,4 @@ try {
 	console.error("Could not apply autoTable plugin", error);
 }
 //#endregion
-export { jspdf_plugin_autotable_exports as t };
+export { autoTable as t };

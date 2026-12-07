@@ -1,3 +1,5 @@
+import { API_BASE } from './api-config';
+
 export interface InvoiceLine {
   id: number;
   code: string;
@@ -29,8 +31,6 @@ export interface InvoiceItem {
   preparedBy?: string;
   lines?: InvoiceLine[];
 }
-
-const API_BASE = (import.meta.env.VITE_API_URL as string) || "https://prismq-crm-backend.onrender.com/api";
 
 export const invoicesApi = {
   async getAll(params?: { kind?: string; status?: string; search?: string }): Promise<InvoiceItem[]> {
